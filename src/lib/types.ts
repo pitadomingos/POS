@@ -24,8 +24,8 @@ export interface Sale {
   items: SaleItem[];
   total: number;
   cashierId: string;
-  paymentMethod: 'cash' | 'credit' | 'on_credit';
+  paymentMethod?: 'cash' | 'credit' | 'on_credit';
   cashTendered?: number;
   changeGiven?: number;
-  type: 'sale' | 'quotation';
+  type?: 'sale' | 'quotation';
 }

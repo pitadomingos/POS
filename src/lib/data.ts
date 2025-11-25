@@ -33,21 +33,39 @@ export const products: Product[] = [
   { id: 'prod_12', name: 'Herbal Essence Shampoo', category: 'cat_5', price: 6.0, stock: 45, barcode: '13131313', ...getImage('prod_12') },
 ];
 
+// Seeded random number generator for deterministic mock data
+const mulberry32 = (a: number) => {
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+const seed = 12345;
+const random = mulberry32(seed);
+
+
 const generateSales = (): Sale[] => {
   const sales: Sale[] = [];
-  const now = new Date();
+  // Use a fixed date to ensure consistency between server and client
+  const now = new Date('2024-08-01T12:00:00Z');
+  
   for (let i = 0; i < 500; i++) {
-    const saleDate = subMinutes(subHours(subDays(now, Math.floor(i / 10)), Math.floor(Math.random() * 24)), Math.floor(Math.random() * 60));
-    const numItems = Math.floor(Math.random() * 5) + 1;
+    const saleDate = subMinutes(subHours(subDays(now, Math.floor(i / 10)), Math.floor(random() * 24)), Math.floor(random() * 60));
+    const numItems = Math.floor(random() * 5) + 1;
     let total = 0;
     const items = [];
 
     for (let j = 0; j < numItems; j++) {
-      const product = products[Math.floor(Math.random() * products.length)];
-      const quantity = Math.floor(Math.random() * 3) + 1;
+      const product = products[Math.floor(random() * products.length)];
+      const quantity = Math.floor(random() * 3) + 1;
       const price = product.price;
       total += price * quantity;
-      items.push({ productId: product.id, quantity, price });
+      items.push({ 
+        ...product, 
+        quantity,
+      });
     }
 
     sales.push({
@@ -56,6 +74,8 @@ const generateSales = (): Sale[] => {
       items,
       total: parseFloat(total.toFixed(2)),
       cashierId: 'C-12345',
+      paymentMethod: 'cash',
+      type: 'sale',
     });
   }
   return sales;
