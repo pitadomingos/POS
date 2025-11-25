@@ -1,3 +1,4 @@
+
 export interface Category {
   id: string;
   name: string;
@@ -15,6 +16,7 @@ export interface Product {
   minStock?: number;
   maxStock?: number;
   reorderDisabled?: boolean;
+  lastSaleDate?: Date | null;
 }
 
 export interface SaleItem extends Product {

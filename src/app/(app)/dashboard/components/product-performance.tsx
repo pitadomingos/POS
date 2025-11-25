@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -7,9 +8,10 @@ import {
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingUp, TrendingDown, CalendarOff } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import Image from 'next/image';
+import { formatDistanceToNow, format } from 'date-fns';
 
 interface ProductPerformanceProps {
   fastMovingProducts: Product[];
@@ -18,7 +20,7 @@ interface ProductPerformanceProps {
 
 export default function ProductPerformance({ fastMovingProducts, agingProducts }: ProductPerformanceProps) {
   
-  const ProductList = ({ products }: { products: Product[] }) => (
+  const ProductList = ({ products, isAging = false }: { products: Product[], isAging?: boolean }) => (
     <ScrollArea className="h-64">
       <div className="space-y-4">
         {products.map(product => (
@@ -33,7 +35,20 @@ export default function ProductPerformance({ fastMovingProducts, agingProducts }
               />
             <div className="flex-grow">
               <p className="font-semibold">{product.name}</p>
-              <p className="text-xs text-muted-foreground">{product.barcode}</p>
+              {isAging && (
+                <div className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <CalendarOff className="w-3 h-3" />
+                  {product.lastSaleDate ? (
+                    <span>
+                      Last sold: <span className="font-medium">{formatDistanceToNow(new Date(product.lastSaleDate), { addSuffix: true })}</span>
+                      <span className="hidden md:inline"> ({format(new Date(product.lastSaleDate), 'MMM d, yyyy')})</span>
+                    </span>
+                  ) : (
+                    <span>Never sold</span>
+                  )}
+                </div>
+              )}
+               <p className="text-xs text-muted-foreground">{product.barcode}</p>
             </div>
           </div>
         ))}
@@ -70,7 +85,7 @@ export default function ProductPerformance({ fastMovingProducts, agingProducts }
           </TabsContent>
           <TabsContent value="aging" className="mt-4">
               {agingProducts.length > 0 ? (
-                <ProductList products={agingProducts} />
+                <ProductList products={agingProducts} isAging={true} />
              ) : (
                 <div className="text-center text-muted-foreground py-8">
                     <p>No aging products found (not sold in 90+ days).</p>

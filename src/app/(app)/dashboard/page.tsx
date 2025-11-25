@@ -30,29 +30,43 @@ export default function DashboardPage() {
   }, [role, router]);
 
   const { fastMovingProducts, agingProducts } = useMemo(() => {
-    // Fast-moving products
+    // --- Product Sales & Last Sale Date Calculation ---
     const productSales = new Map<string, number>();
-    sales.forEach(sale => {
+    const productLastSale = new Map<string, Date>();
+    
+    // Sort sales by date once to get the most recent sales first
+    const sortedSales = [...sales].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    sortedSales.forEach(sale => {
       sale.items.forEach(item => {
+        // Aggregate total quantity sold for fast-moving calculation
         productSales.set(item.id, (productSales.get(item.id) || 0) + item.quantity);
+        
+        // Since sales are sorted descending, the first time we see a product, it's its last sale date
+        if (!productLastSale.has(item.id)) {
+          productLastSale.set(item.id, new Date(sale.date));
+        }
       });
     });
-    const sortedProducts = [...products]
-      .sort((a, b) => (productSales.get(b.id) || 0) - (productSales.get(a.id) || 0));
 
-    // Aging products
+    // --- Fast-Moving Products ---
+    const fastMovingProducts = [...products]
+      .sort((a, b) => (productSales.get(b.id) || 0) - (productSales.get(a.id) || 0))
+      .slice(0, 5);
+
+    // --- Aging Products ---
     const ninetyDaysAgo = subDays(new Date(), 90);
-    const recentSalesProductIds = new Set(
-      sales
-        .filter(sale => new Date(sale.date) > ninetyDaysAgo)
-        .flatMap(sale => sale.items.map(item => item.id))
-    );
     const aging = products
-      .filter(p => !recentSalesProductIds.has(p.id))
+      .map(p => ({
+        ...p,
+        lastSaleDate: productLastSale.get(p.id) || null
+      }))
+      .filter(p => !p.lastSaleDate || new Date(p.lastSaleDate) < ninetyDaysAgo)
+      .sort((a, b) => (a.lastSaleDate ? new Date(a.lastSaleDate).getTime() : 0) - (b.lastSaleDate ? new Date(b.lastSaleDate).getTime() : 0))
       .slice(0, 10);
 
     return {
-      fastMovingProducts: sortedProducts.slice(0, 5),
+      fastMovingProducts: fastMovingProducts,
       agingProducts: aging,
     };
   }, []);
