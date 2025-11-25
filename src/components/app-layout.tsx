@@ -15,7 +15,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // This effect runs only on the client
-    const storedState = document.cookie.includes('sidebar_state=true');
+    const storedState = !document.cookie.includes('sidebar_state=false');
     setSidebarOpen(storedState);
     setIsClient(true);
   }, []);
