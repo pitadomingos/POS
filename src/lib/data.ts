@@ -1,0 +1,64 @@
+import type { Product, Category, Sale } from '@/lib/types';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { subDays, subHours, subMinutes } from 'date-fns';
+
+export const categories: Category[] = [
+  { id: 'cat_1', name: 'Beverages' },
+  { id: 'cat_2', name: 'Snacks' },
+  { id: 'cat_3', name: 'Groceries' },
+  { id: 'cat_4', name: 'Produce' },
+  { id: 'cat_5', name: 'Household' },
+];
+
+const getImage = (id: string) => {
+    const img = PlaceHolderImages.find(p => p.id === id);
+    return { 
+        imageUrl: img?.imageUrl || 'https://picsum.photos/seed/fallback/400/400',
+        imageHint: img?.imageHint || 'product'
+    };
+}
+
+export const products: Product[] = [
+  { id: 'prod_1', name: 'Quantum-Cola', category: 'cat_1', price: 1.5, stock: 120, barcode: '11111111', ...getImage('prod_1')},
+  { id: 'prod_2', name: 'Nebula-Nuts Chips', category: 'cat_2', price: 2.25, stock: 80, barcode: '22222222', ...getImage('prod_2') },
+  { id: 'prod_3', name: 'Galaxy Chocolate Bar', category: 'cat_2', price: 1.75, stock: 200, barcode: '33333333', ...getImage('prod_3') },
+  { id: 'prod_4', name: 'Hydro-Flask Water', category: 'cat_1', price: 1.0, stock: 300, barcode: '44444444', ...getImage('prod_4') },
+  { id: 'prod_5', name: 'Artisan Sourdough', category: 'cat_3', price: 4.5, stock: 15, barcode: '55555555', ...getImage('prod_5') },
+  { id: 'prod_6', name: 'Organic Whole Milk', category: 'cat_3', price: 3.0, stock: 40, barcode: '66666666', ...getImage('prod_6') },
+  { id: 'prod_7', name: 'Cosmic Crunch Cereal', category: 'cat_3', price: 5.0, stock: 60, barcode: '77777777', ...getImage('prod_7') },
+  { id: 'prod_8', name: 'Dark Matter Coffee', category: 'cat_1', price: 8.5, stock: 3, barcode: '88888888', ...getImage('prod_8') },
+  { id: 'prod_9', name: 'Fresh Apples (Bag)', category: 'cat_4', price: 3.5, stock: 50, barcode: '99999999', ...getImage('prod_9') },
+  { id: 'prod_10', name: 'Bananas (Bunch)', category: 'cat_4', price: 2.0, stock: 70, barcode: '10101010', ...getImage('prod_10') },
+  { id: 'prod_11', name: 'Ultra-Soft Tissues', category: 'cat_5', price: 2.5, stock: 90, barcode: '12121212', ...getImage('prod_11') },
+  { id: 'prod_12', name: 'Herbal Essence Shampoo', category: 'cat_5', price: 6.0, stock: 45, barcode: '13131313', ...getImage('prod_12') },
+];
+
+const generateSales = (): Sale[] => {
+  const sales: Sale[] = [];
+  const now = new Date();
+  for (let i = 0; i < 500; i++) {
+    const saleDate = subMinutes(subHours(subDays(now, Math.floor(i / 10)), Math.floor(Math.random() * 24)), Math.floor(Math.random() * 60));
+    const numItems = Math.floor(Math.random() * 5) + 1;
+    let total = 0;
+    const items = [];
+
+    for (let j = 0; j < numItems; j++) {
+      const product = products[Math.floor(Math.random() * products.length)];
+      const quantity = Math.floor(Math.random() * 3) + 1;
+      const price = product.price;
+      total += price * quantity;
+      items.push({ productId: product.id, quantity, price });
+    }
+
+    sales.push({
+      id: `sale_${i + 1}`,
+      date: saleDate,
+      items,
+      total: parseFloat(total.toFixed(2)),
+      cashierId: 'C-12345',
+    });
+  }
+  return sales;
+};
+
+export const sales: Sale[] = generateSales();

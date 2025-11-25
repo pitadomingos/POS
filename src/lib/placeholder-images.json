@@ -1,3 +1,76 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "prod_1",
+      "description": "A can of soda",
+      "imageUrl": "https://images.unsplash.com/photo-1630404365865-97ff92feba6a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzb2RhJTIwY2FufGVufDB8fHx8MTc2Mzk5MDY0N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soda can"
+    },
+    {
+      "id": "prod_2",
+      "description": "A bag of chips",
+      "imageUrl": "https://images.unsplash.com/photo-1694101493127-eca6dfef5011?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaGlwcyUyMGJhZ3xlbnwwfHx8fDE3NjQwNTczMzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chips bag"
+    },
+    {
+      "id": "prod_3",
+      "description": "A chocolate bar",
+      "imageUrl": "https://images.unsplash.com/photo-1575377427642-087cf684f29d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjaG9jb2xhdGUlMjBiYXJ8ZW58MHx8fHwxNzY0MDgwMjk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "chocolate bar"
+    },
+    {
+      "id": "prod_4",
+      "description": "A bottle of water",
+      "imageUrl": "https://images.unsplash.com/photo-1523362628745-0c100150b504?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx3YXRlciUyMGJvdHRsZXxlbnwwfHx8fDE3NjQwODE2OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "water bottle"
+    },
+    {
+      "id": "prod_5",
+      "description": "A loaf of bread",
+      "imageUrl": "https://images.unsplash.com/photo-1621930599436-32ba90132e3e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxicmVhZCUyMGxvYWZ8ZW58MHx8fHwxNzY0MDU0NjQ3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bread loaf"
+    },
+    {
+      "id": "prod_6",
+      "description": "A carton of milk",
+      "imageUrl": "https://images.unsplash.com/photo-1685531309627-f0c9e8656ff9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxtaWxrJTIwY2FydG9ufGVufDB8fHx8MTc2NDAwNzc4NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "milk carton"
+    },
+    {
+      "id": "prod_7",
+      "description": "A box of cereal",
+      "imageUrl": "https://images.unsplash.com/photo-1741521641159-41f82f656f75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjZXJlYWwlMjBib3h8ZW58MHx8fHwxNzY0MDg3Mzk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cereal box"
+    },
+    {
+      "id": "prod_8",
+      "description": "A jar of coffee",
+      "imageUrl": "https://images.unsplash.com/photo-1700942773938-97fe5410bf45?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxjb2ZmZWUlMjBqYXJ8ZW58MHx8fHwxNzY0MDg3Mzk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "coffee jar"
+    },
+    {
+      "id": "prod_9",
+      "description": "A bag of apples",
+      "imageUrl": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhcHBsZXN8ZW58MHx8fHwxNzY0MDg3Mzk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "apples"
+    },
+    {
+      "id": "prod_10",
+      "description": "A bunch of bananas",
+      "imageUrl": "https://images.unsplash.com/photo-1603052875302-d376b7c0638a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiYW5hbmFzfGVufDB8fHx8MTc2NDA1MjYyMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "bananas"
+    },
+    {
+      "id": "prod_11",
+      "description": "A box of tissues",
+      "imageUrl": "https://images.unsplash.com/photo-1708337338728-9fe34ccb91b4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0aXNzdWUlMjBib3h8ZW58MHx8fHwxNzY0MDg3Mzk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tissue box"
+    },
+    {
+      "id": "prod_12",
+      "description": "A bottle of shampoo",
+      "imageUrl": "https://images.unsplash.com/photo-1631390179406-0bfe17e9f89d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzaGFtcG9vfGVufDB8fHx8MTc2NDA4NzM5N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "shampoo"
+    }
+  ]
 }
