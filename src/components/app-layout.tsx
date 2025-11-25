@@ -9,26 +9,24 @@ import { Nav } from '@/components/nav';
 import { useEffect, useState } from 'react';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
+  // Start with a default state, will be updated on client mount
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
+    // This effect runs only on the client
     const storedState = document.cookie.includes('sidebar_state=true');
     setSidebarOpen(storedState);
+    setIsClient(true);
   }, []);
 
   const handleSidebarOpenChange = (open: boolean) => {
     setSidebarOpen(open);
   };
 
-  if (!isClient) {
-    // Render a placeholder or loading state on the server to avoid hydration mismatch
-    return null; 
-  }
-
   return (
-    <SidebarProvider open={sidebarOpen} onOpenChange={handleSidebarOpenChange}>
+    // Pass a key that changes when isClient becomes true to force a re-render with the correct state
+    <SidebarProvider key={isClient ? 'client' : 'server'} open={sidebarOpen} onOpenChange={handleSidebarOpenChange}>
       <Nav />
       <SidebarInset className="bg-background transition-all duration-300 ease-in-out">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
