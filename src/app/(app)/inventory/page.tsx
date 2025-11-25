@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -21,16 +22,52 @@ import Image from 'next/image';
 
 const LOW_STOCK_THRESHOLD = 10;
 
+function RestockForm({ onRestock }: { onRestock: (barcode: string, quantity: number) => void }) {
+  const [restockBarcode, setRestockBarcode] = useState('');
+  const [restockQuantity, setRestockQuantity] = useState(1);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onRestock(restockBarcode, restockQuantity);
+    setRestockBarcode('');
+    setRestockQuantity(1);
+  };
+  
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="relative">
+        <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
+        <Input
+          placeholder="Scan product barcode"
+          value={restockBarcode}
+          onChange={(e) => setRestockBarcode(e.target.value)}
+          className="pl-10"
+          required
+        />
+      </div>
+      <Input
+        type="number"
+        placeholder="Quantity"
+        value={restockQuantity}
+        onChange={(e) => setRestockQuantity(Number(e.target.value))}
+        min="1"
+        required
+      />
+      <Button type="submit" className="w-full">
+        Add to Stock
+      </Button>
+    </form>
+  )
+}
+
+
 export default function InventoryPage() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [filter, setFilter] = useState('');
-  const [restockBarcode, setRestockBarcode] = useState('');
-  const [restockQuantity, setRestockQuantity] = useState(1);
   const { toast } = useToast();
 
-  const handleRestock = (e: React.FormEvent) => {
-    e.preventDefault();
-    const productIndex = products.findIndex(p => p.barcode === restockBarcode);
+  const handleRestock = (barcode: string, quantity: number) => {
+    const productIndex = products.findIndex(p => p.barcode === barcode);
 
     if (productIndex > -1) {
       const updatedProducts = [...products];
@@ -45,19 +82,17 @@ export default function InventoryPage() {
         return;
       }
       
-      product.stock += restockQuantity;
+      product.stock += quantity;
       setProducts(updatedProducts);
       toast({
         title: "Stock Updated",
-        description: `${restockQuantity} units added to ${product.name}. New stock: ${product.stock}.`,
+        description: `${quantity} units added to ${product.name}. New stock: ${product.stock}.`,
       });
-      setRestockBarcode('');
-      setRestockQuantity(1);
     } else {
       toast({
         variant: "destructive",
         title: "Product Not Found",
-        description: `No product found with barcode ${restockBarcode}.`,
+        description: `No product found with barcode ${barcode}.`,
       });
     }
   };
@@ -183,29 +218,7 @@ export default function InventoryPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleRestock} className="space-y-4">
-                <div className="relative">
-                  <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
-                  <Input
-                    placeholder="Scan product barcode"
-                    value={restockBarcode}
-                    onChange={(e) => setRestockBarcode(e.target.value)}
-                    className="pl-10"
-                    required
-                  />
-                </div>
-                <Input
-                  type="number"
-                  placeholder="Quantity"
-                  value={restockQuantity}
-                  onChange={(e) => setRestockQuantity(Number(e.target.value))}
-                  min="1"
-                  required
-                />
-                <Button type="submit" className="w-full">
-                  Add to Stock
-                </Button>
-              </form>
+              <RestockForm onRestock={handleRestock} />
             </CardContent>
           </Card>
         </div>

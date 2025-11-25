@@ -23,14 +23,9 @@ interface StartShiftDialogProps {
   onConfirmFloat: (amount: number) => void;
 }
 
-export function StartShiftDialog({
-  isOpen,
-  onOpenChange,
-  onConfirmFloat,
-}: StartShiftDialogProps) {
-  const { user } = useAuth();
-  const { toast } = useToast();
+function FloatForm({ onConfirm }: { onConfirm: (amount: number) => void}) {
   const [floatAmount, setFloatAmount] = useState(0);
+  const { toast } = useToast();
 
   const handleConfirm = () => {
     if (floatAmount <= 0) {
@@ -41,7 +36,37 @@ export function StartShiftDialog({
       });
       return;
     }
-    
+    onConfirm(floatAmount);
+  };
+  
+  return (
+    <>
+      <div className="py-4">
+          <Label htmlFor="float-amount">Starting Cash Float</Label>
+          <Input 
+          id="float-amount"
+          type="number"
+          placeholder="0.00"
+          value={floatAmount || ''}
+          onChange={(e) => setFloatAmount(parseFloat(e.target.value) || 0)}
+          />
+      </div>
+      <DialogFooter>
+          <Button onClick={handleConfirm}>Confirm Float and Start Shift</Button>
+      </DialogFooter>
+    </>
+  )
+}
+
+export function StartShiftDialog({
+  isOpen,
+  onOpenChange,
+  onConfirmFloat,
+}: StartShiftDialogProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+
+  const handleConfirm = (floatAmount: number) => {
     onConfirmFloat(floatAmount);
     
     // In a real app, this would be saved to a database against the cashier's shift record.
@@ -67,20 +92,7 @@ export function StartShiftDialog({
                     Enter the starting cash amount (float) for the current cashier's shift.
                 </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
-                <Label htmlFor="float-amount">Starting Cash Float</Label>
-                <Input 
-                id="float-amount"
-                type="number"
-                placeholder="0.00"
-                value={floatAmount || ''}
-                onChange={(e) => setFloatAmount(parseFloat(e.target.value) || 0)}
-                />
-            </div>
-            <DialogFooter>
-                <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-                <Button onClick={handleConfirm}>Confirm Float and Start Shift</Button>
-            </DialogFooter>
+            <FloatForm onConfirm={handleConfirm} />
         </DialogContent>
       </Dialog>
   );

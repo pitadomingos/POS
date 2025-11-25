@@ -181,6 +181,104 @@ export function CheckoutDialog({
     return creditClients.find(c => c.id === selectedClientId)?.name || "Select Client";
   }, [selectedClientId, creditClients]);
 
+  const PaymentForm = () => (
+    <div className="space-y-4 py-4">
+      <RadioGroup
+        defaultValue="cash"
+        onValueChange={(value: 'cash' | 'credit' | 'on_credit') => setPaymentMethod(value)}
+      >
+        <div className="grid grid-cols-3 gap-4">
+          <Label htmlFor="payment-cash" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'cash' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+              <RadioGroupItem value="cash" id="payment-cash" className="sr-only" />
+              <HandCoins className="w-8 h-8"/>
+              <span>Cash</span>
+          </Label>
+           <Label htmlFor="payment-credit" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'credit' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+              <RadioGroupItem value="credit" id="payment-credit" className="sr-only" />
+              <CreditCard className="w-8 h-8"/>
+              <span>Card</span>
+          </Label>
+           <Label htmlFor="payment-on_credit" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'on_credit' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+              <RadioGroupItem value="on_credit" id="payment-on_credit" className="sr-only" />
+              <Landmark className="w-8 h-8"/>
+              <span>On Credit</span>
+          </Label>
+        </div>
+      </RadioGroup>
+
+      {paymentMethod === 'cash' && (
+        <div className="space-y-2">
+          <Label htmlFor="cash-tendered">Cash Tendered</Label>
+          <Input
+            id="cash-tendered"
+            type="number"
+            placeholder="0.00"
+            value={cashTendered || ''}
+            onChange={(e) => setCashTendered(parseFloat(e.target.value) || 0)}
+          />
+        </div>
+      )}
+       {paymentMethod === 'credit' && (
+        <div className="space-y-2">
+          <Label htmlFor="slip-number">Card Slip Transaction No.</Label>
+          <Input
+            id="slip-number"
+            type="text"
+            placeholder="Enter transaction number"
+            value={slipNumber}
+            onChange={(e) => setSlipNumber(e.target.value)}
+          />
+        </div>
+      )}
+      {paymentMethod === 'on_credit' && (
+         <div className="space-y-2">
+            <Label>Client</Label>
+             <Popover open={clientSearchOpen} onOpenChange={setClientSearchOpen}>
+                <PopoverTrigger asChild>
+                    <Button variant="outline" role="combobox" aria-expanded={clientSearchOpen} className="w-full justify-between">
+                        {selectedClientName}
+                        <UserSearch className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                   <Command>
+                    <CommandInput placeholder="Search client..." />
+                    <CommandList>
+                      <CommandEmpty>No client found.</CommandEmpty>
+                      <CommandGroup>
+                        {creditClients.map((client) => (
+                          <CommandItem
+                            key={client.id}
+                            value={client.name}
+                            onSelect={() => {
+                              setSelectedClientId(client.id);
+                              setClientSearchOpen(false);
+                            }}
+                          >
+                            {client.name}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+            </Popover>
+         </div>
+      )}
+      <Separator />
+      <div className="flex justify-between font-bold text-lg">
+        <span>Total</span>
+        <span>{settings.currency}{total.toFixed(2)}</span>
+      </div>
+      {paymentMethod === 'cash' && cashTendered > 0 && (
+         <div className={`flex justify-between font-medium text-base ${change < 0 ? 'text-destructive' : 'text-primary'}`}>
+          <span>Change Due</span>
+          <span>{settings.currency}{change.toFixed(2)}</span>
+        </div>
+      )}
+    </div>
+  )
+
   return (
     <>
       <style>
@@ -218,103 +316,7 @@ export function CheckoutDialog({
             </DialogDescription>
           </DialogHeader>
 
-          {step === 'payment' && mode === 'sale' && (
-            <div className="space-y-4 py-4">
-              <RadioGroup
-                defaultValue="cash"
-                onValueChange={(value: 'cash' | 'credit' | 'on_credit') => setPaymentMethod(value)}
-              >
-                <div className="grid grid-cols-3 gap-4">
-                  <Label htmlFor="payment-cash" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'cash' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
-                      <RadioGroupItem value="cash" id="payment-cash" className="sr-only" />
-                      <HandCoins className="w-8 h-8"/>
-                      <span>Cash</span>
-                  </Label>
-                   <Label htmlFor="payment-credit" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'credit' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
-                      <RadioGroupItem value="credit" id="payment-credit" className="sr-only" />
-                      <CreditCard className="w-8 h-8"/>
-                      <span>Card</span>
-                  </Label>
-                   <Label htmlFor="payment-on_credit" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'on_credit' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
-                      <RadioGroupItem value="on_credit" id="payment-on_credit" className="sr-only" />
-                      <Landmark className="w-8 h-8"/>
-                      <span>On Credit</span>
-                  </Label>
-                </div>
-              </RadioGroup>
-
-              {paymentMethod === 'cash' && (
-                <div className="space-y-2">
-                  <Label htmlFor="cash-tendered">Cash Tendered</Label>
-                  <Input
-                    id="cash-tendered"
-                    type="number"
-                    placeholder="0.00"
-                    value={cashTendered || ''}
-                    onChange={(e) => setCashTendered(parseFloat(e.target.value) || 0)}
-                  />
-                </div>
-              )}
-               {paymentMethod === 'credit' && (
-                <div className="space-y-2">
-                  <Label htmlFor="slip-number">Card Slip Transaction No.</Label>
-                  <Input
-                    id="slip-number"
-                    type="text"
-                    placeholder="Enter transaction number"
-                    value={slipNumber}
-                    onChange={(e) => setSlipNumber(e.target.value)}
-                  />
-                </div>
-              )}
-              {paymentMethod === 'on_credit' && (
-                 <div className="space-y-2">
-                    <Label>Client</Label>
-                     <Popover open={clientSearchOpen} onOpenChange={setClientSearchOpen}>
-                        <PopoverTrigger asChild>
-                            <Button variant="outline" role="combobox" aria-expanded={clientSearchOpen} className="w-full justify-between">
-                                {selectedClientName}
-                                <UserSearch className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                           <Command>
-                            <CommandInput placeholder="Search client..." />
-                            <CommandList>
-                              <CommandEmpty>No client found.</CommandEmpty>
-                              <CommandGroup>
-                                {creditClients.map((client) => (
-                                  <CommandItem
-                                    key={client.id}
-                                    value={client.name}
-                                    onSelect={() => {
-                                      setSelectedClientId(client.id);
-                                      setClientSearchOpen(false);
-                                    }}
-                                  >
-                                    {client.name}
-                                  </CommandItem>
-                                ))}
-                              </CommandGroup>
-                            </CommandList>
-                          </Command>
-                        </PopoverContent>
-                    </Popover>
-                 </div>
-              )}
-              <Separator />
-              <div className="flex justify-between font-bold text-lg">
-                <span>Total</span>
-                <span>{settings.currency}{total.toFixed(2)}</span>
-              </div>
-              {paymentMethod === 'cash' && cashTendered > 0 && (
-                 <div className={`flex justify-between font-medium text-base ${change < 0 ? 'text-destructive' : 'text-primary'}`}>
-                  <span>Change Due</span>
-                  <span>{settings.currency}{change.toFixed(2)}</span>
-                </div>
-              )}
-            </div>
-          )}
+          {step === 'payment' && mode === 'sale' && <PaymentForm />}
 
           {step === 'receipt' && finalSale && (
             <div className="py-4 hidden_for_print">

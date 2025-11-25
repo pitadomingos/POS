@@ -66,6 +66,7 @@ export function EndOfDayDialog({
     if (isOpen) {
       resetState();
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, role]);
 
   const handleAuthConfirm = () => {

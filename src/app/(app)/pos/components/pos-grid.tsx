@@ -27,24 +27,14 @@ interface PosGridProps {
   onOpenStartShift: () => void;
 }
 
-export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridProps) {
+function ProductSearch({ onBarcodeScan }: { onBarcodeScan: (barcode: string) => void }) {
   const [filter, setFilter] = useState('');
-  const { addItem } = useCart();
-  const { settings } = useSettings();
-  const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
-  const { user, role } = useAuth();
 
-  const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       const barcode = e.currentTarget.value;
-      const product = products.find(p => p.barcode === barcode);
-      if (product) {
-        addItem(product);
-        e.currentTarget.value = '';
-        setFilter('');
-      } else {
-        // Handle not found case, maybe with a toast
-      }
+      onBarcodeScan(barcode);
+      e.currentTarget.value = '';
     }
   };
 
@@ -52,6 +42,32 @@ export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridPro
     product.name.toLowerCase().includes(filter.toLowerCase()) ||
     product.barcode.includes(filter)
   );
+
+  return {
+    filter,
+    setFilter,
+    handleKeyDown,
+    filteredProducts
+  };
+}
+
+export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridProps) {
+  const { addItem } = useCart();
+  const { settings } = useSettings();
+  const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
+  const { user, role } = useAuth();
+  
+  const handleBarcodeScan = (barcode: string) => {
+    const product = products.find(p => p.barcode === barcode);
+    if (product) {
+      addItem(product);
+      setFilter('');
+    } else {
+      // Handle not found case, maybe with a toast
+    }
+  };
+
+  const { filter, setFilter, filteredProducts } = ProductSearch({ onBarcodeScan: handleBarcodeScan });
 
   const displayedSales = useMemo(() => {
     if (!user) return [];
@@ -77,7 +93,12 @@ export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridPro
                 placeholder="Search products or scan barcode..."
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                onKeyDown={handleBarcodeScan}
+                onKeyDown={(e) => {
+                   if (e.key === 'Enter') {
+                    handleBarcodeScan(e.currentTarget.value)
+                    setFilter('');
+                   }
+                }}
                 className="pl-10 text-base"
             />
          </div>
