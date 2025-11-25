@@ -11,6 +11,7 @@ import {
   Users,
   Building2,
   Banknote,
+  BookUser,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -32,6 +33,7 @@ const navItems = [
   { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'supervisor', 'storeman'] },
   { href: '/clients', icon: Building2, label: 'Clients', roles: ['admin'] },
   { href: '/financials', icon: Banknote, label: 'Financials', roles: ['admin'] },
+  { href: '/manual', icon: BookUser, label: 'User Manual', roles: ['admin', 'supervisor'] },
   { href: '/settings', icon: Settings, label: 'Settings', roles: ['admin'] },
   { href: '/users', icon: Users, label: 'User Management', roles: ['admin'] },
 ];
@@ -62,7 +64,7 @@ export function Nav() {
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === item.href}
+                isActive={pathname.endsWith(item.href)}
                 onClick={() => router.push(item.href)}
                 tooltip={{ children: item.label, side: 'right' }}
               >
