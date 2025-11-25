@@ -35,7 +35,7 @@ import {
   isWithinInterval,
 } from 'date-fns';
 import type { Sale } from '@/lib/types';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import type { DateRange } from 'react-day-picker';
 
@@ -47,6 +47,13 @@ type ChartData = {
   name: string;
   total: number;
 }[];
+
+const chartConfig = {
+  total: {
+    label: "Sales",
+    color: "hsl(var(--primary))",
+  },
+} satisfies ChartConfig;
 
 function processSalesData(sales: Sale[], period: 'day' | 'week' | 'month', range: Interval): ChartData {
   let intervalFunction, formatString;
@@ -103,8 +110,8 @@ export default function SalesCharts({ sales }: SalesChartsProps) {
   const customData = customRange?.from && customRange.to ? processSalesData(sales, 'day', { start: customRange.from, end: customRange.to }) : [];
 
   const renderChart = (data: ChartData) => (
-    <ResponsiveContainer width="100%" height={350}>
-      <BarChart data={data}>
+    <ChartContainer config={chartConfig} className="min-h-[200px] w-full h-[350px]">
+      <BarChart data={data} accessibilityLayer>
         <CartesianGrid strokeDasharray="3 3" vertical={false} />
         <XAxis
           dataKey="name"
@@ -124,9 +131,9 @@ export default function SalesCharts({ sales }: SalesChartsProps) {
           cursor={{ fill: 'hsl(var(--accent) / 0.1)' }}
           content={<ChartTooltipContent />}
         />
-        <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} />
       </BarChart>
-    </ResponsiveContainer>
+    </ChartContainer>
   );
 
   return (
