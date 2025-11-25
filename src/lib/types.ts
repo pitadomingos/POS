@@ -60,3 +60,11 @@ export interface Expense {
   description: string;
   amount: number;
 }
+
+export interface Income {
+  id: string;
+  date: Date;
+  category: 'loan' | 'contribution' | 'other';
+  description: string;
+  amount: number;
+}

@@ -29,7 +29,7 @@ import {
   subDays,
   isWithinInterval,
 } from 'date-fns';
-import type { Sale, Expense } from '@/lib/types';
+import type { Sale, Expense, Income } from '@/lib/types';
 import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import type { DateRange } from 'react-day-picker';
@@ -39,17 +39,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 type FinancialChartsProps = {
   sales: Sale[];
   expenses: Expense[];
+  incomes: Income[];
 };
 
 type ChartData = {
   name: string;
-  revenue: number;
+  income: number;
   expenses: number;
 }[];
 
 const chartConfig = {
-  revenue: {
-    label: "Revenue",
+  income: {
+    label: "Income",
     color: "hsl(var(--chart-2))",
   },
   expenses: {
@@ -58,7 +59,7 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-function processFinancialData(sales: Sale[], expenses: Expense[], period: 'day' | 'week' | 'month', range: Interval): ChartData {
+function processFinancialData(sales: Sale[], expenses: Expense[], incomes: Income[], period: 'day' | 'week' | 'month', range: Interval): ChartData {
   let intervalFunction, formatString;
   switch (period) {
     case 'week':
@@ -95,25 +96,28 @@ function processFinancialData(sales: Sale[], expenses: Expense[], period: 'day' 
     
     const salesInInterval = sales.filter(sale => isWithinInterval(new Date(sale.date), { start: intervalStart, end: intervalEnd }));
     const revenue = salesInInterval.reduce((acc, sale) => acc + sale.total, 0);
+
+    const otherIncomesInInterval = incomes.filter(income => isWithinInterval(new Date(income.date), { start: intervalStart, end: intervalEnd }));
+    const otherIncome = otherIncomesInInterval.reduce((acc, income) => acc + income.amount, 0);
     
     const expensesInInterval = expenses.filter(expense => isWithinInterval(new Date(expense.date), { start: intervalStart, end: intervalEnd }));
     const expenseTotal = expensesInInterval.reduce((acc, expense) => acc + expense.amount, 0);
 
     return {
       name: format(intervalStart, formatString),
-      revenue: revenue,
+      income: revenue + otherIncome,
       expenses: expenseTotal,
     };
   });
 }
 
-export default function FinancialCharts({ sales, expenses }: FinancialChartsProps) {
+export default function FinancialCharts({ sales, expenses, incomes }: FinancialChartsProps) {
   const { settings } = useSettings();
   const today = startOfToday();
   const [customRange, setCustomRange] = useState<DateRange | undefined>({ from: subDays(today, 29), to: today });
 
-  const monthlyData = processFinancialData(sales, expenses, 'month', { start: subDays(today, 365), end: today });
-  const customData = customRange?.from && customRange.to ? processFinancialData(sales, expenses, 'day', { start: customRange.from, end: customRange.to }) : [];
+  const monthlyData = processFinancialData(sales, expenses, incomes, 'month', { start: subDays(today, 365), end: today });
+  const customData = customRange?.from && customRange.to ? processFinancialData(sales, expenses, incomes, 'day', { start: customRange.from, end: customRange.to }) : [];
 
   const renderChart = (data: ChartData) => (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full h-[350px]">
@@ -138,14 +142,14 @@ export default function FinancialCharts({ sales, expenses }: FinancialChartsProp
           content={<ChartTooltipContent formatter={(value, name, props) => (
             <div className="flex flex-col">
               <span className="text-muted-foreground">{props.payload?.name}</span>
-               <span style={{color: name === 'revenue' ? 'hsl(var(--chart-2))' : 'hsl(var(--chart-5))'}} className="font-bold">
-                    {`${name === 'revenue' ? 'Revenue' : 'Expenses'}: ${settings.currency}${Number(value).toFixed(2)}`}
+               <span style={{color: name === 'income' ? 'hsl(var(--chart-2))' : 'hsl(var(--chart-5))'}} className="font-bold">
+                    {`${name === 'income' ? 'Income' : 'Expenses'}: ${settings.currency}${Number(value).toFixed(2)}`}
                 </span>
             </div>
           )} />}
         />
         <Legend />
-        <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
         <Line type="monotone" dataKey="expenses" stroke="var(--color-expenses)" strokeWidth={2} dot={false} />
       </ComposedChart>
     </ChartContainer>
@@ -154,7 +158,7 @@ export default function FinancialCharts({ sales, expenses }: FinancialChartsProp
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline">Revenue vs. Expenses</CardTitle>
+        <CardTitle className="font-headline">Income vs. Expenses</CardTitle>
         <CardDescription>
           Visualize your financial performance over time.
         </CardDescription>

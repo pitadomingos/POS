@@ -12,16 +12,17 @@ import {
 import { Button } from '@/components/ui/button';
 import { Bot, Zap } from 'lucide-react';
 import { generateFinancialReportInsights } from '@/ai/flows/generate-financial-report-insights';
-import type { Sale, Expense } from '@/lib/types';
+import type { Sale, Expense, Income } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 
 type FinancialAiInsightsProps = {
   sales: Sale[];
   expenses: Expense[];
+  incomes: Income[];
 };
 
-export default function FinancialAiInsights({ sales, expenses }: FinancialAiInsightsProps) {
+export default function FinancialAiInsights({ sales, expenses, incomes }: FinancialAiInsightsProps) {
   const [insights, setInsights] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -30,11 +31,15 @@ export default function FinancialAiInsights({ sales, expenses }: FinancialAiInsi
     setIsLoading(true);
     setInsights(null);
     try {
+      const salesRevenue = sales.reduce((acc, s) => acc + s.total, 0);
+      const otherIncome = incomes.reduce((acc, i) => acc + i.amount, 0);
+
       const financialData = {
-        totalRevenue: sales.reduce((acc, s) => acc + s.total, 0),
+        totalIncome: salesRevenue + otherIncome,
         totalExpenses: expenses.reduce((acc, e) => acc + e.amount, 0),
         recentSales: sales.slice(-50), // Use a subset for brevity
         recentExpenses: expenses.slice(-50),
+        otherIncomes: incomes.slice(-50),
       };
       const financialDataString = JSON.stringify(financialData, null, 2);
 

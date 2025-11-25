@@ -60,3 +60,11 @@ export const expenseSchema = z.object({
 });
 
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;
+
+export const incomeSchema = z.object({
+  description: z.string().min(3, { message: 'Description is too short.' }),
+  amount: z.coerce.number().min(0.01, { message: 'Amount must be positive.' }),
+  category: z.enum(['loan', 'contribution', 'other'], { required_error: 'Please select a category.' }),
+});
+
+export type IncomeFormValues = z.infer<typeof incomeSchema>;

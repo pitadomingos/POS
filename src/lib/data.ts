@@ -1,4 +1,4 @@
-import type { Product, Category, Sale, User, UserRole, CreditClient, Expense } from '@/lib/types';
+import type { Product, Category, Sale, User, UserRole, CreditClient, Expense, Income } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { subDays, subHours, subMinutes } from 'date-fns';
 
@@ -129,4 +129,9 @@ export const expenses: Expense[] = [
     { id: 'exp_3', date: subDays(new Date(), 10), category: 'purchase', description: 'Stock replenishment - Beverages', amount: 520.50 },
     { id: 'exp_4', date: subDays(new Date(), 15), category: 'operational', description: 'Cleaning Services', amount: 80.00 },
     { id: 'exp_5', date: subDays(new Date(), 20), category: 'other', description: 'Marketing materials', amount: 120.00 },
-]
+];
+
+export const incomes: Income[] = [
+    { id: 'inc_1', date: subDays(new Date(), 40), category: 'loan', description: 'Bank loan for expansion', amount: 10000 },
+    { id: 'inc_2', date: subDays(new Date(), 60), category: 'contribution', description: 'Director cash injection', amount: 5000 },
+];

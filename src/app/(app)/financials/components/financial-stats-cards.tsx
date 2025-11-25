@@ -11,23 +11,23 @@ import { useSettings } from '@/contexts/settings-context';
 
 
 type FinancialStatsCardsProps = {
-  totalRevenue: number;
+  totalIncome: number;
   totalExpenses: number;
 };
 
-export default function FinancialStatsCards({ totalRevenue, totalExpenses }: FinancialStatsCardsProps) {
+export default function FinancialStatsCards({ totalIncome, totalExpenses }: FinancialStatsCardsProps) {
   const { settings } = useSettings();
-  const balance = totalRevenue - totalExpenses;
+  const balance = totalIncome - totalExpenses;
 
   const stats = [
     {
-      title: 'Total Revenue',
-      value: `${settings.currency}${totalRevenue.toLocaleString('en-US', {
+      title: 'Total Income',
+      value: `${settings.currency}${totalIncome.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })}`,
       icon: TrendingUp,
-      description: 'All-time sales revenue',
+      description: 'All sales revenue plus other income',
     },
     {
       title: 'Total Expenses',
@@ -45,7 +45,7 @@ export default function FinancialStatsCards({ totalRevenue, totalExpenses }: Fin
         maximumFractionDigits: 2,
       })}`,
       icon: balance >= 0 ? Landmark : HandCoins,
-      description: 'Revenue minus expenses',
+      description: 'Income minus expenses',
     },
   ];
 
@@ -56,7 +56,7 @@ export default function FinancialStatsCards({ totalRevenue, totalExpenses }: Fin
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
             <stat.icon className={`h-4 w-4 text-muted-foreground ${
-                stat.title === 'Total Revenue' ? 'text-green-500' 
+                stat.title === 'Total Income' ? 'text-green-500' 
                 : stat.title === 'Total Expenses' ? 'text-destructive'
                 : balance >= 0 ? 'text-green-500' : 'text-destructive'
             }`} />
