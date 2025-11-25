@@ -18,13 +18,14 @@ import {
 } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSettings } from '@/contexts/settings-context';
-import { useAuth } from '@/contexts/auth-context';
+import { SalesHistoryDialog } from './sales-history-dialog';
+import { sales } from '@/lib/data';
 
 export default function PosGrid() {
   const [filter, setFilter] = useState('');
   const { addItem } = useCart();
   const { settings } = useSettings();
-  const { role } = useAuth();
+  const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
 
   const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -46,6 +47,7 @@ export default function PosGrid() {
   );
 
   return (
+    <>
     <div className="flex flex-col h-full bg-card rounded-lg border">
       <div className="p-4 border-b flex items-center gap-4">
          <div className="relative flex-grow">
@@ -58,7 +60,7 @@ export default function PosGrid() {
                 className="pl-10 text-base"
             />
          </div>
-         <Button variant="outline">
+         <Button variant="outline" onClick={() => setIsSalesHistoryOpen(true)}>
             <FileClock className="mr-2 h-4 w-4"/>
             View Sales
         </Button>
@@ -98,5 +100,11 @@ export default function PosGrid() {
         </Table>
       </ScrollArea>
     </div>
+    <SalesHistoryDialog 
+        isOpen={isSalesHistoryOpen} 
+        onOpenChange={setIsSalesHistoryOpen}
+        sales={sales}
+    />
+    </>
   );
 }
