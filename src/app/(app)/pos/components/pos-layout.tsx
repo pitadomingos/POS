@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from 'react';
@@ -84,10 +85,6 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
             </p>
         </div>
         <div className="flex items-center gap-2">
-            <Button variant="outline">
-                <FileClock className="mr-2"/>
-                View User Sales
-            </Button>
             <TooltipProvider>
             <Tooltip>
                 <TooltipTrigger asChild>

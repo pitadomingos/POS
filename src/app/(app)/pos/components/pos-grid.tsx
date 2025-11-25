@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -5,7 +6,8 @@ import Image from 'next/image';
 import { products } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
 import { Input } from '@/components/ui/input';
-import { ScanLine } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ScanLine, FileClock } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -16,11 +18,13 @@ import {
 } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSettings } from '@/contexts/settings-context';
+import { useAuth } from '@/contexts/auth-context';
 
 export default function PosGrid() {
   const [filter, setFilter] = useState('');
   const { addItem } = useCart();
   const { settings } = useSettings();
+  const { role } = useAuth();
 
   const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -43,8 +47,8 @@ export default function PosGrid() {
 
   return (
     <div className="flex flex-col h-full bg-card rounded-lg border">
-      <div className="p-4 border-b">
-         <div className="relative">
+      <div className="p-4 border-b flex items-center gap-4">
+         <div className="relative flex-grow">
             <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
             <Input
                 placeholder="Search products or scan barcode..."
@@ -54,6 +58,10 @@ export default function PosGrid() {
                 className="pl-10 text-base"
             />
          </div>
+         <Button variant="outline">
+            <FileClock className="mr-2 h-4 w-4"/>
+            View Sales
+        </Button>
       </div>
        <ScrollArea className="flex-1">
         <Table>
