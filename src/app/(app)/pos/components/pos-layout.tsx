@@ -4,42 +4,64 @@ import * as React from 'react';
 import Cart from './cart';
 import PosGrid from './pos-grid';
 import { Button } from '@/components/ui/button';
-import { Expand, Shrink } from 'lucide-react';
+import { Expand, Shrink, FileClock } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useAuth } from '@/contexts/auth-context';
+import { useRouter } from 'next/navigation';
 
 export default function PosLayout() {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const { role, logout } = useAuth();
+  const router = useRouter();
 
-  const toggleFullscreen = () => {
+  const isCashier = role === 'cashier';
+
+  const toggleFullscreen = React.useCallback(() => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
+      document.documentElement.requestFullscreen().catch(console.error);
     } else {
       if (document.exitFullscreen) {
         document.exitFullscreen();
       }
     }
-  };
+  }, []);
 
   React.useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isCashier && e.key === 'Escape') {
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        }
+        logout();
+        router.push('/');
+      }
+    };
+    
     document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('keydown', handleKeyDown);
+
+    if(isCashier && !document.fullscreenElement){
+      toggleFullscreen();
+    }
 
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [isCashier, logout, router, toggleFullscreen]);
 
   return (
-    <div className="h-[calc(100vh-theme(spacing.24))] flex flex-col">
-       <div className="flex justify-between items-center mb-4">
+    <div className={`h-[calc(100vh-theme(spacing.24))] flex flex-col ${isCashier ? 'p-0' : ''}`}>
+       <div className={`flex justify-between items-center mb-4 ${isCashier ? 'hidden' : ''}`}>
         <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight">
                 Point of Sale
@@ -48,18 +70,24 @@ export default function PosLayout() {
                 Select products to start a new transaction.
             </p>
         </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
-                {isFullscreen ? <Shrink /> : <Expand />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <div className="flex items-center gap-2">
+            <Button variant="outline">
+                <FileClock className="mr-2"/>
+                View User Sales
+            </Button>
+            <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
+                    {isFullscreen ? <Shrink /> : <Expand />}
+                </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                <p>{isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}</p>
+                </TooltipContent>
+            </Tooltip>
+            </TooltipProvider>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-6 flex-1 overflow-hidden">

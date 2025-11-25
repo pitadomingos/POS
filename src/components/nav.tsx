@@ -19,17 +19,26 @@ import {
   SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from '@/contexts/auth-context';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/pos', icon: ShoppingCart, label: 'Point of Sale' },
-  { href: '/products', icon: Package, label: 'Products' },
-  { href: '/inventory', icon: Warehouse, label: 'Inventory' },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['admin'] },
+  { href: '/pos', icon: ShoppingCart, label: 'Point of Sale', roles: ['admin', 'cashier'] },
+  { href: '/products', icon: Package, label: 'Products', roles: ['admin', 'storeman'] },
+  { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'storeman'] },
 ];
 
 export function Nav() {
   const pathname = usePathname();
   const router = useRouter();
+  const { role, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    router.push('/');
+  }
+
+  const availableNavItems = navItems.filter(item => role && item.roles.includes(role));
 
   return (
     <Sidebar className="border-r">
@@ -41,7 +50,7 @@ export function Nav() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {navItems.map((item) => (
+          {availableNavItems.map((item) => (
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 asChild
@@ -63,7 +72,7 @@ export function Nav() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
-              onClick={() => router.push('/')}
+              onClick={handleLogout}
               tooltip={{ children: 'Logout', side: 'right' }}
             >
               <LogOut />

@@ -13,15 +13,23 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScanBarcode } from 'lucide-react';
+import { useAuth, UserRole } from '@/contexts/auth-context';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { useState } from 'react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { login } = useAuth();
+  const [role, setRole] = useState<UserRole>('cashier');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd have authentication logic here.
-    // For now, we'll just redirect to the dashboard.
-    router.push('/dashboard');
+    login(role);
+    if (role === 'cashier') {
+      router.push('/pos');
+    } else {
+      router.push('/dashboard');
+    }
   };
 
   return (
@@ -36,30 +44,35 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm shadow-2xl">
         <form onSubmit={handleLogin}>
           <CardHeader>
-            <CardTitle className="text-2xl font-headline">Cashier Login</CardTitle>
+            <CardTitle className="text-2xl font-headline">Login</CardTitle>
             <CardDescription>
-              Enter your credentials to access the POS terminal.
+              Select a role to access the POS system.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="cashierId">Cashier ID</Label>
-              <Input
-                id="cashierId"
-                type="text"
-                placeholder="C-12345"
-                required
-                defaultValue="C-12345"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required defaultValue="password" />
-            </div>
+             <RadioGroup
+                defaultValue="cashier"
+                onValueChange={(value: UserRole) => setRole(value)}
+              >
+                <div className="grid grid-cols-3 gap-4">
+                  <Label htmlFor="role-admin" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${role === 'admin' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+                      <RadioGroupItem value="admin" id="role-admin" className="sr-only" />
+                      <span>Admin</span>
+                  </Label>
+                   <Label htmlFor="role-storeman" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${role === 'storeman' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+                      <RadioGroupItem value="storeman" id="role-storeman" className="sr-only" />
+                      <span>Storeman</span>
+                  </Label>
+                   <Label htmlFor="role-cashier" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${role === 'cashier' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+                      <RadioGroupItem value="cashier" id="role-cashier" className="sr-only" />
+                      <span>Cashier</span>
+                  </Label>
+                </div>
+              </RadioGroup>
           </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full font-bold">
-              Sign In
+              Sign In as <span className="capitalize ml-1">{role}</span>
             </Button>
           </CardFooter>
         </form>

@@ -5,12 +5,16 @@ import Image from 'next/image';
 import { products } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
 import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Card,
-  CardContent,
-} from '@/components/ui/card';
 import { ScanLine } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function PosGrid() {
   const [filter, setFilter] = useState('');
@@ -31,7 +35,8 @@ export default function PosGrid() {
   };
 
   const filteredProducts = products.filter(product =>
-    product.name.toLowerCase().includes(filter.toLowerCase())
+    product.name.toLowerCase().includes(filter.toLowerCase()) ||
+    product.barcode.includes(filter)
   );
 
   return (
@@ -48,32 +53,39 @@ export default function PosGrid() {
             />
          </div>
       </div>
-      <ScrollArea className="flex-1">
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 p-4">
-          {filteredProducts.map(product => (
-            <Card
-              key={product.id}
-              onClick={() => addItem(product)}
-              className="cursor-pointer hover:border-primary transition-colors flex flex-col overflow-hidden group"
-            >
-              <div className="relative aspect-square w-full">
-                <Image
-                  src={product.imageUrl}
-                  alt={product.name}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform"
-                  data-ai-hint={product.imageHint}
-                />
-              </div>
-              <CardContent className="p-3 flex-1 flex flex-col justify-between">
-                <h3 className="font-semibold text-sm truncate">{product.name}</h3>
-                <p className="text-sm text-muted-foreground font-mono">
-                    ${product.price.toFixed(2)}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+       <ScrollArea className="flex-1">
+        <Table>
+          <TableHeader className="sticky top-0 bg-card z-10">
+            <TableRow>
+              <TableHead>Product</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead className="text-right">Price</TableHead>
+              <TableHead className="text-right">Stock</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredProducts.map(product => (
+              <TableRow key={product.id} onClick={() => addItem(product)} className="cursor-pointer">
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Image
+                      src={product.imageUrl}
+                      alt={product.name}
+                      width={40}
+                      height={40}
+                      className="rounded-md object-cover"
+                      data-ai-hint={product.imageHint}
+                    />
+                    <span className="font-medium">{product.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell>{product.category}</TableCell>
+                <TableCell className="text-right font-mono">${product.price.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono">{product.stock}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </ScrollArea>
     </div>
   );
