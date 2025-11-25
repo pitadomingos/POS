@@ -6,16 +6,29 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { Nav } from '@/components/nav';
+import { useEffect, useState } from 'react';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  // Get sidebar state from cookie
-  const open =
-    typeof document !== 'undefined'
-      ? document.cookie.includes('sidebar_state=true')
-      : true;
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    const storedState = document.cookie.includes('sidebar_state=true');
+    setSidebarOpen(storedState);
+  }, []);
+
+  const handleSidebarOpenChange = (open: boolean) => {
+    setSidebarOpen(open);
+  };
+
+  if (!isClient) {
+    // Render a placeholder or loading state on the server
+    return null; 
+  }
 
   return (
-    <SidebarProvider defaultOpen={open}>
+    <SidebarProvider open={sidebarOpen} onOpenChange={handleSidebarOpenChange}>
       <Nav />
       <SidebarInset className="bg-background transition-all duration-300 ease-in-out">
         <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:h-16 sm:px-6">
