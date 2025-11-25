@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 export const productSchema = z.object({
@@ -15,11 +16,19 @@ export const productSchema = z.object({
 
 export type ProductFormValues = z.infer<typeof productSchema>;
 
+const categorySchema = z.object({
+  id: z.string(),
+  name: z.string().min(2, { message: 'Category name must be at least 2 characters.' }),
+});
+
 export const settingsSchema = z.object({
   storeName: z.string().min(2, { message: 'Store name must be at least 2 characters.' }),
   address: z.string().min(5, { message: 'Address seems too short.' }),
   contact: z.string().min(5, { message: 'Contact info seems too short.' }),
   currency: z.string().min(1, { message: 'Currency symbol is required.' }).max(3, { message: 'Currency symbol is too long.'}),
+  productCategories: z.array(categorySchema).optional(),
+  incomeCategories: z.array(categorySchema).optional(),
+  expenseCategories: z.array(categorySchema).optional(),
 });
 
 export type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -56,7 +65,7 @@ export type ClientFormValues = z.infer<typeof clientSchema>;
 export const expenseSchema = z.object({
   description: z.string().min(3, { message: 'Description is too short.' }),
   amount: z.coerce.number().min(0.01, { message: 'Amount must be positive.' }),
-  category: z.enum(['purchase', 'operational', 'other'], { required_error: 'Please select a category.' }),
+  category: z.string({ required_error: 'Please select a category.' }).min(1, { message: 'Please select a category.' }),
 });
 
 export type ExpenseFormValues = z.infer<typeof expenseSchema>;
@@ -64,7 +73,7 @@ export type ExpenseFormValues = z.infer<typeof expenseSchema>;
 export const incomeSchema = z.object({
   description: z.string().min(3, { message: 'Description is too short.' }),
   amount: z.coerce.number().min(0.01, { message: 'Amount must be positive.' }),
-  category: z.enum(['loan', 'contribution', 'other'], { required_error: 'Please select a category.' }),
+  category: z.string({ required_error: 'Please select a category.' }).min(1, { message: 'Please select a category.' }),
 });
 
 export type IncomeFormValues = z.infer<typeof incomeSchema>;

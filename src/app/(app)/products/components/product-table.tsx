@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -147,7 +148,7 @@ export default function ProductTable({ initialProducts, categories }: { initialP
       accessorKey: "category",
       header: "Category",
       cell: ({ row }) => (
-        <Badge variant="secondary">{categoryMap.get(row.getValue("category")) || "N/A"}</Badge>
+        <Badge variant="secondary">{categoryMap.get(row.getValue("category")) || row.getValue("category")}</Badge>
       ),
        filterFn: (row, id, value) => {
         return value.includes(row.getValue(id))

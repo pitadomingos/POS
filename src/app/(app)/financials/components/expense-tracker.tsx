@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import * as React from "react"
@@ -97,11 +98,7 @@ export default function ExpenseTracker({ initialExpenses }: { initialExpenses: E
     setSelectedExpense(null)
   }
   
-  const categoryIcons: { [key in Expense['category']]: React.ElementType } = {
-    purchase: ShoppingBag,
-    operational: Wrench,
-    other: Banknote,
-  }
+  const expenseCategoryMap = new Map(settings.expenseCategories.map(c => [c.id, c.name]));
 
   const columns: ColumnDef<Expense>[] = [
     {
@@ -129,11 +126,9 @@ export default function ExpenseTracker({ initialExpenses }: { initialExpenses: E
         header: "Category",
         cell: ({ row }) => {
             const category = row.original.category;
-            const Icon = categoryIcons[category];
             return (
                 <Badge variant="secondary" className="capitalize">
-                    <Icon className="mr-2 h-3.5 w-3.5"/>
-                    {category}
+                    {expenseCategoryMap.get(category) || category}
                 </Badge>
             )
         }

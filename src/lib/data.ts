@@ -1,14 +1,7 @@
+
 import type { Product, Category, Sale, User, UserRole, CreditClient, Expense, Income } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { subDays, subHours, subMinutes } from 'date-fns';
-
-export const categories: Category[] = [
-  { id: 'cat_1', name: 'Beverages' },
-  { id: 'cat_2', name: 'Snacks' },
-  { id: 'cat_3', name: 'Groceries' },
-  { id: 'cat_4', name: 'Produce' },
-  { id: 'cat_5', name: 'Household' },
-];
 
 const getImage = (id: string) => {
     const img = PlaceHolderImages.find(p => p.id === id);
@@ -124,14 +117,14 @@ export const creditClients: CreditClient[] = [
 
 
 export const expenses: Expense[] = [
-    { id: 'exp_1', date: subDays(new Date(), 2), category: 'purchase', description: 'Stock replenishment - Snacks', amount: 350.75 },
-    { id: 'exp_2', date: subDays(new Date(), 5), category: 'operational', description: 'Electricity Bill', amount: 150.00 },
-    { id: 'exp_3', date: subDays(new Date(), 10), category: 'purchase', description: 'Stock replenishment - Beverages', amount: 520.50 },
-    { id: 'exp_4', date: subDays(new Date(), 15), category: 'operational', description: 'Cleaning Services', amount: 80.00 },
-    { id: 'exp_5', date: subDays(new Date(), 20), category: 'other', description: 'Marketing materials', amount: 120.00 },
+    { id: 'exp_1', date: subDays(new Date(), 2), category: 'exp_cat_1', description: 'Stock replenishment - Snacks', amount: 350.75 },
+    { id: 'exp_2', date: subDays(new Date(), 5), category: 'exp_cat_2', description: 'Electricity Bill', amount: 150.00 },
+    { id: 'exp_3', date: subDays(new Date(), 10), category: 'exp_cat_1', description: 'Stock replenishment - Beverages', amount: 520.50 },
+    { id: 'exp_4', date: subDays(new Date(), 15), category: 'exp_cat_2', description: 'Cleaning Services', amount: 80.00 },
+    { id: 'exp_5', date: subDays(new Date(), 20), category: 'exp_cat_3', description: 'Marketing materials', amount: 120.00 },
 ];
 
 export const incomes: Income[] = [
-    { id: 'inc_1', date: subDays(new Date(), 40), category: 'loan', description: 'Bank loan for expansion', amount: 10000 },
-    { id: 'inc_2', date: subDays(new Date(), 60), category: 'contribution', description: 'Director cash injection', amount: 5000 },
+    { id: 'inc_1', date: subDays(new Date(), 40), category: 'inc_cat_1', description: 'Bank loan for expansion', amount: 10000 },
+    { id: 'inc_2', date: subDays(new Date(), 60), category: 'inc_cat_2', description: 'Director cash injection', amount: 5000 },
 ];

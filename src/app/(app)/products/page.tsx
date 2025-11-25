@@ -1,7 +1,12 @@
-import { products, categories } from "@/lib/data"
+
+"use client";
+
+import { products } from "@/lib/data"
 import ProductTable from "./components/product-table"
+import { useSettings } from "@/contexts/settings-context";
 
 export default function ProductsPage() {
+    const { settings } = useSettings();
     return (
         <div className="flex flex-col gap-6">
             <header>
@@ -12,7 +17,7 @@ export default function ProductsPage() {
                     Add, edit, and manage your store's products.
                 </p>
             </header>
-            <ProductTable initialProducts={products} categories={categories} />
+            <ProductTable initialProducts={products} categories={settings.productCategories} />
         </div>
     )
 }

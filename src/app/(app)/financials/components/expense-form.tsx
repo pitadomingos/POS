@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -21,18 +22,20 @@ import {
 } from "@/components/ui/select"
 import { expenseSchema, type ExpenseFormValues } from "@/lib/schemas"
 import type { Expense } from "@/lib/types"
+import { useSettings } from "@/contexts/settings-context"
 
 interface ExpenseFormProps {
   onSubmit: (data: Expense) => void;
 }
 
 export function ExpenseForm({ onSubmit }: ExpenseFormProps) {
+  const { settings } = useSettings();
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
       description: "",
       amount: 0,
-      category: "other",
+      category: "",
     },
   })
 
@@ -88,9 +91,9 @@ export function ExpenseForm({ onSubmit }: ExpenseFormProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="purchase">Product Purchase</SelectItem>
-                  <SelectItem value="operational">Operational Cost</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  {settings.expenseCategories.map(cat => (
+                     <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FormMessage />

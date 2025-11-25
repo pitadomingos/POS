@@ -75,11 +75,7 @@ export default function IncomeTracker({ initialIncomes }: { initialIncomes: Inco
     setSelectedIncome(null)
   }
   
-  const categoryIcons: { [key in Income['category']]: React.ElementType } = {
-    loan: Banknote,
-    contribution: Handshake,
-    other: Briefcase,
-  }
+  const incomeCategoryMap = new Map(settings.incomeCategories.map(c => [c.id, c.name]));
 
   const columns: ColumnDef<Income>[] = [
     {
@@ -107,11 +103,9 @@ export default function IncomeTracker({ initialIncomes }: { initialIncomes: Inco
         header: "Category",
         cell: ({ row }) => {
             const category = row.original.category;
-            const Icon = categoryIcons[category];
             return (
                 <Badge variant="secondary" className="capitalize">
-                    <Icon className="mr-2 h-3.5 w-3.5"/>
-                    {category}
+                    {incomeCategoryMap.get(category) || category}
                 </Badge>
             )
         }

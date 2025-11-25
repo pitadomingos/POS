@@ -5,6 +5,8 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { SettingsForm } from './components/settings-form';
+import { SystemConfigForm } from './components/system-config-form';
+import { Separator } from '@/components/ui/separator';
 
 export default function SettingsPage() {
   const { role } = useAuth();
@@ -30,7 +32,14 @@ export default function SettingsPage() {
           Configure your store details and application settings.
         </p>
       </header>
-      <SettingsForm />
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-1">
+            <SettingsForm />
+        </div>
+        <div className="lg:col-span-2">
+            <SystemConfigForm />
+        </div>
+      </div>
     </div>
   );
 }

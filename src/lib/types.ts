@@ -56,7 +56,7 @@ export interface CreditClient {
 export interface Expense {
   id: string;
   date: Date;
-  category: 'purchase' | 'operational' | 'other';
+  category: string; // Expense Category ID
   description: string;
   amount: number;
 }
@@ -64,7 +64,7 @@ export interface Expense {
 export interface Income {
   id: string;
   date: Date;
-  category: 'loan' | 'contribution' | 'other';
+  category: string; // Income Category ID
   description: string;
   amount: number;
 }

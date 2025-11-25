@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -21,18 +22,20 @@ import {
 } from "@/components/ui/select"
 import { incomeSchema, type IncomeFormValues } from "@/lib/schemas"
 import type { Income } from "@/lib/types"
+import { useSettings } from "@/contexts/settings-context"
 
 interface IncomeFormProps {
   onSubmit: (data: Income) => void;
 }
 
 export function IncomeForm({ onSubmit }: IncomeFormProps) {
+  const { settings } = useSettings();
   const form = useForm<IncomeFormValues>({
     resolver: zodResolver(incomeSchema),
     defaultValues: {
       description: "",
       amount: 0,
-      category: "other",
+      category: "",
     },
   })
 
@@ -88,9 +91,9 @@ export function IncomeForm({ onSubmit }: IncomeFormProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="loan">Loan</SelectItem>
-                  <SelectItem value="contribution">Director Contribution</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
+                  {settings.incomeCategories.map(cat => (
+                     <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
               <FormMessage />
