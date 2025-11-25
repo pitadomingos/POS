@@ -10,6 +10,7 @@ import {
   Settings,
   Users,
   Building2,
+  Banknote,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -25,11 +26,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['admin'] },
-  { href: '/pos', icon: ShoppingCart, label: 'Point of Sale', roles: ['admin', 'cashier'] },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', roles: ['admin', 'supervisor'] },
+  { href: '/pos', icon: ShoppingCart, label: 'Point of Sale', roles: ['admin', 'supervisor', 'cashier'] },
   { href: '/products', icon: Package, label: 'Products', roles: ['admin', 'storeman'] },
-  { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'storeman'] },
+  { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'supervisor', 'storeman'] },
   { href: '/clients', icon: Building2, label: 'Clients', roles: ['admin'] },
+  { href: '/financials', icon: Banknote, label: 'Financials', roles: ['admin'] },
   { href: '/settings', icon: Settings, label: 'Settings', roles: ['admin'] },
   { href: '/users', icon: Users, label: 'User Management', roles: ['admin'] },
 ];

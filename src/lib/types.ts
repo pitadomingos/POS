@@ -38,7 +38,7 @@ export interface Sale {
   creditClientId?: string;
 }
 
-export type UserRole = 'admin' | 'storeman' | 'cashier';
+export type UserRole = 'admin' | 'supervisor' | 'storeman' | 'cashier';
 
 export interface User {
     id: string;
@@ -51,4 +51,12 @@ export interface CreditClient {
   id: string;
   name: string;
   contact: string;
+}
+
+export interface Expense {
+  id: string;
+  date: Date;
+  category: 'purchase' | 'operational' | 'other';
+  description: string;
+  amount: number;
 }

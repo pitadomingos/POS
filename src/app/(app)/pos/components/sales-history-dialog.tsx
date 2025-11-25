@@ -65,6 +65,8 @@ export function SalesHistoryDialog({
     ? 'Sales History (All Users)' 
     : `Sales History for ${user?.name || 'Current User'}`;
   
+  const canVoid = user?.role === 'admin' || user?.role === 'supervisor';
+  
   const openVoidDialog = (sale: Sale) => {
     setSelectedSale(sale);
     setIsVoidAlertOpen(true);
@@ -98,7 +100,7 @@ export function SalesHistoryDialog({
           <DialogHeader>
             <DialogTitle className="font-headline">{title}</DialogTitle>
             <DialogDescription>
-              A list of all past transactions. Cashiers can void sales with authorization.
+              A list of all past transactions. {canVoid ? 'You can void sales with an authorization code.' : ''}
             </DialogDescription>
           </DialogHeader>
           <div className="flex-grow overflow-hidden">
@@ -111,7 +113,7 @@ export function SalesHistoryDialog({
                       <TableHead>Items</TableHead>
                       <TableHead>Payment</TableHead>
                       <TableHead className="text-right">Total</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      {canVoid && <TableHead className="text-right">Actions</TableHead>}
                   </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -126,11 +128,11 @@ export function SalesHistoryDialog({
                       <TableCell className="text-right font-semibold">
                           {settings.currency}{sale.total.toFixed(2)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {user?.role === 'cashier' && (
+                      {canVoid && (
+                        <TableCell className="text-right">
                           <Button variant="destructive" size="sm" onClick={() => openVoidDialog(sale)}>Void</Button>
-                        )}
-                      </TableCell>
+                        </TableCell>
+                      )}
                       </TableRow>
                   ))}
                   </TableBody>
@@ -145,7 +147,7 @@ export function SalesHistoryDialog({
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2"><ShieldAlert/> Authorization Required</AlertDialogTitle>
             <AlertDialogDescription>
-              To void sale <strong>{selectedSale?.id}</strong>, please enter the manager authorization code. This action will be logged.
+              To void sale <strong>{selectedSale?.id}</strong>, please enter the authorization code. This action will be logged.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="py-2">

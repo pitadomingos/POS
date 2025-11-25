@@ -1,4 +1,4 @@
-import type { Product, Category, Sale, User, UserRole, CreditClient } from '@/lib/types';
+import type { Product, Category, Sale, User, UserRole, CreditClient, Expense } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { subDays, subHours, subMinutes } from 'date-fns';
 
@@ -35,6 +35,7 @@ export let products: Product[] = [
 
 export const users: User[] = [
     { id: 'user_1', name: 'Admin User', email: 'admin@swiftpos.com', role: 'admin' },
+    { id: 'user_6', name: 'Supervisor Sarah', email: 'supervisor@swiftpos.com', role: 'supervisor' },
     { id: 'user_2', name: 'Storeman Sam', email: 'storeman@swiftpos.com', role: 'storeman' },
     { id: 'user_3', name: 'Cashier Chris', email: 'cashier@swiftpos.com', role: 'cashier' },
     { id: 'user_4', name: 'Jane Doe', email: 'jane.d@swiftpos.com', role: 'cashier' },
@@ -78,14 +79,19 @@ const generateSales = (): Sale[] => {
       });
     }
 
+    const paymentMethods: Sale['paymentMethod'][] = ['cash', 'credit', 'on_credit'];
+    const paymentMethod = paymentMethods[Math.floor(random() * paymentMethods.length)];
+
     sales.push({
       id: `sale_${i + 1}`,
       date: saleDate,
       items,
       total: parseFloat(total.toFixed(2)),
       cashierId: cashier.id,
-      paymentMethod: 'cash',
+      paymentMethod: paymentMethod,
       type: 'sale',
+      creditClientId: paymentMethod === 'on_credit' ? `client_${Math.floor(random() * 4) + 1}` : undefined,
+      creditCardSlipNumber: paymentMethod === 'credit' ? `slip_${Math.floor(random() * 100000)}` : undefined,
     });
   }
   return sales;
@@ -115,3 +121,12 @@ export const creditClients: CreditClient[] = [
   { id: 'client_3', name: 'Cyberdyne Systems', contact: 'Sarah Connor - C-789' },
   { id: 'client_4', name: 'Umbrella Corporation', contact: 'Alice Abernathy - C-101' },
 ];
+
+
+export const expenses: Expense[] = [
+    { id: 'exp_1', date: subDays(new Date(), 2), category: 'purchase', description: 'Stock replenishment - Snacks', amount: 350.75 },
+    { id: 'exp_2', date: subDays(new Date(), 5), category: 'operational', description: 'Electricity Bill', amount: 150.00 },
+    { id: 'exp_3', date: subDays(new Date(), 10), category: 'purchase', description: 'Stock replenishment - Beverages', amount: 520.50 },
+    { id: 'exp_4', date: subDays(new Date(), 15), category: 'operational', description: 'Cleaning Services', amount: 80.00 },
+    { id: 'exp_5', date: subDays(new Date(), 20), category: 'other', description: 'Marketing materials', amount: 120.00 },
+]

@@ -29,7 +29,7 @@ interface UserFormProps {
   onSubmit: (data: User) => void;
 }
 
-const roles: UserRole[] = ['admin', 'storeman', 'cashier'];
+const roles: UserRole[] = ['admin', 'supervisor', 'storeman', 'cashier'];
 
 export function UserForm({ user, onSubmit }: UserFormProps) {
   const form = useForm<UserFormValues>({

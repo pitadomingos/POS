@@ -82,6 +82,8 @@ export default function UserTable({ initialUsers }: { initialUsers: User[] }) {
     switch (role) {
       case 'admin':
         return 'default';
+      case 'supervisor':
+        return 'destructive';
       case 'storeman':
         return 'secondary';
       case 'cashier':

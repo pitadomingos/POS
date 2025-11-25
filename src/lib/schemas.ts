@@ -33,7 +33,7 @@ export const userSchema = z.object({
     email: z.string().email({
         message: "Please enter a valid email address.",
     }),
-    role: z.enum(['admin', 'storeman', 'cashier'], {
+    role: z.enum(['admin', 'supervisor', 'storeman', 'cashier'], {
         required_error: "You need to select a user role.",
     }),
 });
@@ -51,3 +51,12 @@ export const clientSchema = z.object({
 });
 
 export type ClientFormValues = z.infer<typeof clientSchema>;
+
+
+export const expenseSchema = z.object({
+  description: z.string().min(3, { message: 'Description is too short.' }),
+  amount: z.coerce.number().min(0.01, { message: 'Amount must be positive.' }),
+  category: z.enum(['purchase', 'operational', 'other'], { required_error: 'Please select a category.' }),
+});
+
+export type ExpenseFormValues = z.infer<typeof expenseSchema>;

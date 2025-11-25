@@ -58,7 +58,7 @@ export default function LoginPage() {
           SwiftPOS
         </h1>
       </div>
-      <Card className="w-full max-w-sm shadow-2xl">
+      <Card className="w-full max-w-md shadow-2xl">
         <form onSubmit={handleLogin}>
           <CardHeader>
             <CardTitle className="text-2xl font-headline">Login</CardTitle>
@@ -71,10 +71,14 @@ export default function LoginPage() {
                 defaultValue="cashier"
                 onValueChange={(value: UserRole) => setRole(value)}
               >
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <Label htmlFor="role-admin" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${role === 'admin' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
                       <RadioGroupItem value="admin" id="role-admin" className="sr-only" />
                       <span>Admin</span>
+                  </Label>
+                   <Label htmlFor="role-supervisor" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${role === 'supervisor' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
+                      <RadioGroupItem value="supervisor" id="role-supervisor" className="sr-only" />
+                      <span>Supervisor</span>
                   </Label>
                    <Label htmlFor="role-storeman" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${role === 'storeman' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
                       <RadioGroupItem value="storeman" id="role-storeman" className="sr-only" />
