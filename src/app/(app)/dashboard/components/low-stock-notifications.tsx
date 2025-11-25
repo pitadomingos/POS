@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { AlertTriangle, PackageWarning } from 'lucide-react';
+import { AlertTriangle, PackageCheck } from 'lucide-react';
 import type { Product } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -52,7 +52,7 @@ export default function LowStockNotifications({ products }: LowStockNotification
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground py-12">
-              <PackageWarning className="h-12 w-12 mb-4"/>
+              <PackageCheck className="h-12 w-12 mb-4"/>
               <p className="font-semibold">All products are well-stocked.</p>
               <p className="text-sm">No low stock alerts at this time.</p>
             </div>
