@@ -13,8 +13,13 @@ import {
 } from "@/components/ui/tooltip"
 import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
+import type { CreditClient } from '@/lib/types';
 
-export default function PosLayout() {
+interface PosLayoutProps {
+  creditClients: CreditClient[];
+}
+
+export default function PosLayout({ creditClients }: PosLayoutProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const { role, logout } = useAuth();
   const router = useRouter();
@@ -103,7 +108,7 @@ export default function PosLayout() {
           <PosGrid />
         </div>
         <div className="md:col-span-1 lg:col-span-1 h-full overflow-hidden">
-          <Cart />
+          <Cart creditClients={creditClients}/>
         </div>
       </div>
     </div>

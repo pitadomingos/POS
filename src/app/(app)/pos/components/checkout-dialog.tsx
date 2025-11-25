@@ -13,13 +13,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
-import type { SaleItem, Sale } from "@/lib/types";
+import type { SaleItem, Sale, CreditClient } from "@/lib/types";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Receipt } from "./receipt";
 import { useToast } from "@/hooks/use-toast";
-import { CreditCard, Landmark, HandCoins } from 'lucide-react';
+import { CreditCard, Landmark, HandCoins, UserSearch } from 'lucide-react';
 import { useSettings } from "@/contexts/settings-context";
-
+import { 
+  Command, 
+  CommandInput, 
+  CommandEmpty, 
+  CommandGroup, 
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 
 interface CheckoutDialogProps {
   isOpen: boolean;
@@ -28,6 +40,7 @@ interface CheckoutDialogProps {
   cartItems: SaleItem[];
   total: number;
   onSaleComplete: (saleDetails: Partial<Sale>) => void;
+  creditClients: CreditClient[];
 }
 
 export function CheckoutDialog({
@@ -37,21 +50,29 @@ export function CheckoutDialog({
   cartItems,
   total,
   onSaleComplete,
+  creditClients,
 }: CheckoutDialogProps) {
   const { settings } = useSettings();
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit' | 'on_credit'>('cash');
   const [cashTendered, setCashTendered] = useState(0);
+  const [slipNumber, setSlipNumber] = useState("");
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+
   const [step, setStep] = useState<'payment' | 'receipt'>('payment');
   const [finalSale, setFinalSale] = useState<Partial<Sale> | null>(null);
   const [isPrinting, setIsPrinting] = useState(false);
   const receiptRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
+  const [clientSearchOpen, setClientSearchOpen] = useState(false);
+
   useEffect(() => {
     if (isOpen) {
       setStep(mode === 'quotation' ? 'receipt' : 'payment');
       setPaymentMethod('cash');
       setCashTendered(0);
+      setSlipNumber('');
+      setSelectedClientId(null);
       setIsPrinting(false);
       const saleDetails: Partial<Sale> = {
           id: `txn_${Date.now()}`,
@@ -66,13 +87,12 @@ export function CheckoutDialog({
   }, [isOpen, mode, cartItems, total]);
 
   useEffect(() => {
-    if (isPrinting && receiptRef.current) {
-        // Use a timeout to ensure the DOM is updated before printing
-        const timer = setTimeout(() => {
-            window.print();
-            setIsPrinting(false);
-        }, 100);
-        return () => clearTimeout(timer);
+    if (isPrinting) {
+      const timer = setTimeout(() => {
+        window.print();
+        setIsPrinting(false);
+      }, 100);
+      return () => clearTimeout(timer);
     }
   }, [isPrinting]);
 
@@ -97,11 +117,30 @@ export function CheckoutDialog({
             });
             return;
         }
+        if(paymentMethod === 'credit' && slipNumber.trim() === '') {
+            toast({
+                variant: 'destructive',
+                title: 'Slip Number Required',
+                description: 'Please enter the credit card slip transaction number.',
+            });
+            return;
+        }
+        if(paymentMethod === 'on_credit' && !selectedClientId) {
+            toast({
+                variant: 'destructive',
+                title: 'Client Required',
+                description: 'Please select a client for "On Credit" sales.',
+            });
+            return;
+        }
+
       const saleDetails: Partial<Sale> = {
         ...finalSale,
         paymentMethod: paymentMethod,
         cashTendered: paymentMethod === 'cash' ? cashTendered : undefined,
         changeGiven: paymentMethod === 'cash' ? change : undefined,
+        creditCardSlipNumber: paymentMethod === 'credit' ? slipNumber : undefined,
+        creditClientId: paymentMethod === 'on_credit' ? selectedClientId : undefined,
       };
       setFinalSale(saleDetails);
     }
@@ -119,7 +158,13 @@ export function CheckoutDialog({
     onOpenChange(false);
   }
 
-  const isFinalizeDisabled = mode === 'sale' && paymentMethod === 'cash' && (cashTendered < total || cashTendered === 0);
+  const isFinalizeDisabled = (mode === 'sale' && paymentMethod === 'cash' && (cashTendered < total || cashTendered === 0)) ||
+                             (mode === 'sale' && paymentMethod === 'credit' && slipNumber.trim() === '') ||
+                             (mode === 'sale' && paymentMethod === 'on_credit' && !selectedClientId);
+  
+  const selectedClientName = useMemo(() => {
+    return creditClients.find(c => c.id === selectedClientId)?.name || "Select Client";
+  }, [selectedClientId, creditClients]);
 
   return (
     <>
@@ -143,7 +188,7 @@ export function CheckoutDialog({
         `}
       </style>
       <div id="print-area" className={isPrinting ? "block" : "hidden"}>
-         {finalSale && <Receipt ref={receiptRef} sale={finalSale as Sale} />}
+         {finalSale && <Receipt ref={receiptRef} sale={finalSale as Sale} creditClients={creditClients}/>}
       </div>
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
@@ -173,7 +218,7 @@ export function CheckoutDialog({
                    <Label htmlFor="payment-credit" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'credit' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
                       <RadioGroupItem value="credit" id="payment-credit" className="sr-only" />
                       <CreditCard className="w-8 h-8"/>
-                      <span>Credit</span>
+                      <span>Card</span>
                   </Label>
                    <Label htmlFor="payment-on_credit" className={`border rounded-md p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-accent hover:text-accent-foreground ${paymentMethod === 'on_credit' ? 'bg-accent text-accent-foreground ring-2 ring-ring' : ''}`}>
                       <RadioGroupItem value="on_credit" id="payment-on_credit" className="sr-only" />
@@ -195,6 +240,53 @@ export function CheckoutDialog({
                   />
                 </div>
               )}
+               {paymentMethod === 'credit' && (
+                <div className="space-y-2">
+                  <Label htmlFor="slip-number">Card Slip Transaction No.</Label>
+                  <Input
+                    id="slip-number"
+                    type="text"
+                    placeholder="Enter transaction number"
+                    value={slipNumber}
+                    onChange={(e) => setSlipNumber(e.target.value)}
+                  />
+                </div>
+              )}
+              {paymentMethod === 'on_credit' && (
+                 <div className="space-y-2">
+                    <Label>Client</Label>
+                     <Popover open={clientSearchOpen} onOpenChange={setClientSearchOpen}>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" role="combobox" aria-expanded={clientSearchOpen} className="w-full justify-between">
+                                {selectedClientName}
+                                <UserSearch className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                           <Command>
+                            <CommandInput placeholder="Search client..." />
+                            <CommandList>
+                              <CommandEmpty>No client found.</CommandEmpty>
+                              <CommandGroup>
+                                {creditClients.map((client) => (
+                                  <CommandItem
+                                    key={client.id}
+                                    value={client.name}
+                                    onSelect={() => {
+                                      setSelectedClientId(client.id);
+                                      setClientSearchOpen(false);
+                                    }}
+                                  >
+                                    {client.name}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                    </Popover>
+                 </div>
+              )}
               <Separator />
               <div className="flex justify-between font-bold text-lg">
                 <span>Total</span>
@@ -211,7 +303,7 @@ export function CheckoutDialog({
 
           {step === 'receipt' && finalSale && (
             <div className="py-4 hidden_for_print">
-              <Receipt sale={finalSale as Sale}/>
+              <Receipt sale={finalSale as Sale} creditClients={creditClients}/>
             </div>
           )}
 

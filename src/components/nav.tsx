@@ -9,6 +9,7 @@ import {
   ScanBarcode,
   Settings,
   Users,
+  Building2,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/pos', icon: ShoppingCart, label: 'Point of Sale', roles: ['admin', 'cashier'] },
   { href: '/products', icon: Package, label: 'Products', roles: ['admin', 'storeman'] },
   { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'storeman'] },
+  { href: '/clients', icon: Building2, label: 'Clients', roles: ['admin'] },
   { href: '/settings', icon: Settings, label: 'Settings', roles: ['admin'] },
   { href: '/users', icon: Users, label: 'User Management', roles: ['admin'] },
 ];

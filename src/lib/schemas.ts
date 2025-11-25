@@ -37,3 +37,15 @@ export const userSchema = z.object({
 });
 
 export type UserFormValues = z.infer<typeof userSchema>;
+
+export const clientSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(2, {
+    message: 'Client name must be at least 2 characters.',
+  }),
+  contact: z.string().min(2, {
+    message: 'Contact info must be at least 2 characters.',
+  }),
+});
+
+export type ClientFormValues = z.infer<typeof clientSchema>;

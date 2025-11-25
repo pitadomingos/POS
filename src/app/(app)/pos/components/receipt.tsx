@@ -1,19 +1,27 @@
 "use client";
 
-import React from 'react';
-import type { Sale } from '@/lib/types';
+import React, { useMemo } from 'react';
+import type { Sale, CreditClient } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { ScanBarcode } from 'lucide-react';
 import { useSettings } from '@/contexts/settings-context';
 
 interface ReceiptProps {
     sale: Sale;
+    creditClients: CreditClient[];
 }
 
-export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale }, ref) => {
+export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale, creditClients }, ref) => {
     const { settings } = useSettings();
     const isSale = sale.type === 'sale';
     
+    const clientName = useMemo(() => {
+      if (sale.creditClientId) {
+        return creditClients.find(c => c.id === sale.creditClientId)?.name;
+      }
+      return null;
+    }, [sale.creditClientId, creditClients]);
+
     return (
         <div ref={ref} className="p-4 bg-white text-black font-mono text-xs">
             <header className="text-center space-y-2 mb-4">
@@ -31,6 +39,7 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale },
                 <p><strong>{isSale ? "Receipt" : "Quotation"} #:</strong> {sale.id}</p>
                 <p><strong>Date:</strong> {new Date(sale.date).toLocaleString()}</p>
                 <p><strong>Cashier:</strong> {sale.cashierId}</p>
+                {clientName && <p><strong>Client:</strong> {clientName}</p>}
             </div>
 
             <Separator className="bg-black my-2"/>
@@ -74,6 +83,9 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale },
                                 <p><strong>Cash Tendered:</strong> {settings.currency}{sale.cashTendered.toFixed(2)}</p>
                                 <p><strong>Change:</strong> {settings.currency}{sale.changeGiven.toFixed(2)}</p>
                             </>
+                        )}
+                         {sale.paymentMethod === 'credit' && sale.creditCardSlipNumber && (
+                            <p><strong>Slip No:</strong> {sale.creditCardSlipNumber}</p>
                         )}
                     </div>
                 </>

@@ -1,4 +1,4 @@
-import type { Product, Category, Sale, User, UserRole } from '@/lib/types';
+import type { Product, Category, Sale, User, UserRole, CreditClient } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { subDays, subHours, subMinutes } from 'date-fns';
 
@@ -90,4 +90,12 @@ export const users: User[] = [
     { id: 'user_3', name: 'Cashier Chris', email: 'cashier@swiftpos.com', role: 'cashier' },
     { id: 'user_4', name: 'Jane Doe', email: 'jane.d@swiftpos.com', role: 'cashier' },
     { id: 'user_5', name: 'John Smith', email: 'john.s@swiftpos.com', role: 'storeman' },
+];
+
+
+export const creditClients: CreditClient[] = [
+  { id: 'client_1', name: 'Stark Industries', contact: 'Tony Stark - C-123' },
+  { id: 'client_2', name: 'Wayne Enterprises', contact: 'Bruce Wayne - C-456' },
+  { id: 'client_3', name: 'Cyberdyne Systems', contact: 'Sarah Connor - C-789' },
+  { id: 'client_4', name: 'Umbrella Corporation', contact: 'Alice Abernathy - C-101' },
 ];

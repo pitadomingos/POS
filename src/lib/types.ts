@@ -28,6 +28,8 @@ export interface Sale {
   cashTendered?: number;
   changeGiven?: number;
   type?: 'sale' | 'quotation';
+  creditCardSlipNumber?: string;
+  creditClientId?: string;
 }
 
 export type UserRole = 'admin' | 'storeman' | 'cashier';
@@ -37,4 +39,10 @@ export interface User {
     name: string;
     email: string;
     role: UserRole;
+}
+
+export interface CreditClient {
+  id: string;
+  name: string;
+  contact: string;
 }

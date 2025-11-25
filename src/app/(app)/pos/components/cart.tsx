@@ -21,10 +21,15 @@ import {
 } from "@/components/ui/alert-dialog"
 import { CheckoutDialog } from "./checkout-dialog";
 import { useState } from "react";
-import type { Sale } from "@/lib/types";
+import type { Sale, CreditClient } from "@/lib/types";
 import { useSettings } from "@/contexts/settings-context";
 
-export default function Cart() {
+
+interface CartProps {
+  creditClients: CreditClient[];
+}
+
+export default function Cart({ creditClients }: CartProps) {
   const { items, removeItem, updateQuantity, clearCart, total, itemCount } = useCart();
   const { settings } = useSettings();
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -153,6 +158,7 @@ export default function Cart() {
         cartItems={items}
         total={total}
         onSaleComplete={handleSaleComplete}
+        creditClients={creditClients}
       />
     </>
   );
