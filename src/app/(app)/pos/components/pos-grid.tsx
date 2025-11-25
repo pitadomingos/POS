@@ -7,7 +7,7 @@ import { products } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ScanLine, FileClock, LogOut } from 'lucide-react';
+import { ScanLine, FileClock, LogOut, PlayCircle } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -24,14 +24,15 @@ import { useAuth } from '@/contexts/auth-context';
 
 interface PosGridProps {
   onOpenEndOfDay: () => void;
+  onOpenStartShift: () => void;
 }
 
-export default function PosGrid({ onOpenEndOfDay }: PosGridProps) {
+export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridProps) {
   const [filter, setFilter] = useState('');
   const { addItem } = useCart();
   const { settings } = useSettings();
   const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -63,11 +64,14 @@ export default function PosGrid({ onOpenEndOfDay }: PosGridProps) {
     return [];
   }, [user]);
 
+  const showShiftButtons = role === 'supervisor' || role === 'admin';
+
+
   return (
     <>
     <div className="flex flex-col h-full bg-card rounded-lg border">
-      <div className="p-4 border-b flex items-center gap-4">
-         <div className="relative flex-grow">
+      <div className="p-4 border-b flex items-center gap-4 flex-wrap">
+         <div className="relative flex-grow min-w-[200px]">
             <ScanLine className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"/>
             <Input
                 placeholder="Search products or scan barcode..."
@@ -77,16 +81,24 @@ export default function PosGrid({ onOpenEndOfDay }: PosGridProps) {
                 className="pl-10 text-base"
             />
          </div>
-         <Button variant="outline" onClick={() => setIsSalesHistoryOpen(true)}>
-            <FileClock className="mr-2 h-4 w-4"/>
-            View Sales
-        </Button>
-        {(user?.role === 'cashier' || user?.role === 'supervisor' || user?.role === 'admin') && (
-          <Button variant="secondary" onClick={onOpenEndOfDay}>
-            <LogOut className="mr-2 h-4 w-4"/>
-            End of Day
-          </Button>
-        )}
+         <div className="flex gap-2 flex-wrap">
+            <Button variant="outline" onClick={() => setIsSalesHistoryOpen(true)}>
+                <FileClock className="mr-2 h-4 w-4"/>
+                View Sales
+            </Button>
+            {(role === 'cashier' || role === 'supervisor' || role === 'admin') && (
+              <Button variant="secondary" onClick={onOpenEndOfDay}>
+                <LogOut className="mr-2 h-4 w-4"/>
+                End of Day
+              </Button>
+            )}
+             {showShiftButtons && (
+              <Button variant="secondary" onClick={onOpenStartShift}>
+                  <PlayCircle className="mr-2 h-4 w-4"/>
+                  Start Shift
+              </Button>
+            )}
+         </div>
       </div>
        <ScrollArea className="flex-1">
         <Table>

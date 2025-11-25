@@ -5,7 +5,7 @@ import * as React from 'react';
 import Cart from './cart';
 import PosGrid from './pos-grid';
 import { Button } from '@/components/ui/button';
-import { Expand, Shrink, FileClock, MonitorPlay, LogOut } from 'lucide-react';
+import { Expand, Shrink, FileClock, MonitorPlay, LogOut, PlayCircle, Coins } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -16,6 +16,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
 import type { CreditClient, Sale } from '@/lib/types';
 import { EndOfDayDialog } from './end-of-day-dialog';
+import { StartShiftDialog } from './start-shift-dialog';
 import { sales } from '@/lib/data';
 import { isToday } from 'date-fns';
 
@@ -28,6 +29,9 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
   const { role, user, logout } = useAuth();
   const router = useRouter();
   const [isEndOfDayOpen, setIsEndOfDayOpen] = React.useState(false);
+  const [isStartShiftOpen, setIsStartShiftOpen] = React.useState(false);
+  const [startingCash, setStartingCash] = React.useState(0);
+
 
   const isCashier = role === 'cashier';
 
@@ -132,7 +136,10 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1 overflow-hidden">
           <div className="lg:col-span-3 h-full overflow-hidden">
-            <PosGrid onOpenEndOfDay={() => setIsEndOfDayOpen(true)} />
+            <PosGrid 
+              onOpenEndOfDay={() => setIsEndOfDayOpen(true)}
+              onOpenStartShift={() => setIsStartShiftOpen(true)}
+             />
           </div>
           <div className="lg:col-span-2 h-full overflow-hidden">
             <Cart creditClients={creditClients}/>
@@ -143,6 +150,12 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
         isOpen={isEndOfDayOpen}
         onOpenChange={setIsEndOfDayOpen}
         sales={todaySales}
+        startingCash={startingCash}
+      />
+      <StartShiftDialog
+        isOpen={isStartShiftOpen}
+        onOpenChange={setIsStartShiftOpen}
+        onConfirmFloat={setStartingCash}
       />
     </>
   );

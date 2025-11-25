@@ -9,16 +9,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +24,7 @@ interface EndOfDayDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   sales: Sale[];
+  startingCash: number;
 }
 
 // In a real app, this would be a more secure, dynamic value
@@ -43,6 +34,7 @@ export function EndOfDayDialog({
   isOpen,
   onOpenChange,
   sales,
+  startingCash
 }: EndOfDayDialogProps) {
   const { settings } = useSettings();
   const { user, role } = useAuth();
@@ -50,7 +42,6 @@ export function EndOfDayDialog({
 
   const [step, setStep] = useState<'auth' | 'summary' | 'confirmation'>('auth');
   const [authCode, setAuthCode] = useState("");
-  const [startingCash, setStartingCash] = useState(0);
   const [countedCash, setCountedCash] = useState(0);
 
   const summary = useMemo(() => {
@@ -66,7 +57,6 @@ export function EndOfDayDialog({
 
   const resetState = () => {
     setAuthCode("");
-    setStartingCash(0);
     setCountedCash(0);
     // Only go to auth step if cashier is closing their own shift
     setStep(role === 'cashier' ? 'auth' : 'summary');
@@ -166,8 +156,8 @@ export function EndOfDayDialog({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label htmlFor="starting-cash">Starting Cash (in Till)</Label>
-            <Input id="starting-cash" type="number" value={startingCash || ''} onChange={(e) => setStartingCash(parseFloat(e.target.value) || 0)} />
+            <Label htmlFor="starting-cash">Starting Cash (Float)</Label>
+            <Input id="starting-cash" type="number" value={startingCash} disabled />
           </div>
           <div>
             <Label htmlFor="counted-cash">Counted Cash (on Hand)</Label>
@@ -193,7 +183,7 @@ export function EndOfDayDialog({
       <div className="py-4 space-y-4">
          <div className="p-4 border-2 border-primary/50 rounded-lg space-y-2">
             <h3 className="font-semibold text-center mb-2 text-primary">Cash Reconciliation</h3>
-            <div className="flex justify-between"><span className="text-muted-foreground">Starting Cash:</span> <strong>{settings.currency}{startingCash.toFixed(2)}</strong></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Starting Cash (Float):</span> <strong>{settings.currency}{startingCash.toFixed(2)}</strong></div>
             <div className="flex justify-between"><span className="text-muted-foreground">+ Today's Cash Sales:</span> <strong>{settings.currency}{summary.cashSales.toFixed(2)}</strong></div>
             <Separator className="bg-primary/20"/>
             <div className="flex justify-between"><span className="text-muted-foreground">Expected Cash in Drawer:</span> <strong>{settings.currency}{summary.expectedCash.toFixed(2)}</strong></div>
