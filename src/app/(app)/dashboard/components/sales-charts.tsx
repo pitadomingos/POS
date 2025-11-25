@@ -5,7 +5,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
@@ -25,8 +24,6 @@ import {
 } from '@/components/ui/tabs';
 import {
   format,
-  startOfWeek,
-  startOfMonth,
   startOfToday,
   eachDayOfInterval,
   eachWeekOfInterval,
@@ -38,6 +35,7 @@ import type { Sale } from '@/lib/types';
 import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import type { DateRange } from 'react-day-picker';
+import { useSettings } from '@/contexts/settings-context';
 
 type SalesChartsProps = {
   sales: Sale[];
@@ -90,7 +88,7 @@ function processSalesData(sales: Sale[], period: 'day' | 'week' | 'month', range
         break;
     }
     
-    const salesInInterval = sales.filter(sale => isWithinInterval(sale.date, { start: intervalStart, end: intervalEnd }));
+    const salesInInterval = sales.filter(sale => isWithinInterval(new Date(sale.date), { start: intervalStart, end: intervalEnd }));
     const total = salesInInterval.reduce((acc, sale) => acc + sale.total, 0);
 
     return {
@@ -101,6 +99,7 @@ function processSalesData(sales: Sale[], period: 'day' | 'week' | 'month', range
 }
 
 export default function SalesCharts({ sales }: SalesChartsProps) {
+  const { settings } = useSettings();
   const today = startOfToday();
   const [customRange, setCustomRange] = useState<DateRange | undefined>({ from: subDays(today, 29), to: today });
 
@@ -125,11 +124,16 @@ export default function SalesCharts({ sales }: SalesChartsProps) {
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(value) => `$${value}`}
+          tickFormatter={(value) => `${settings.currency}${value}`}
         />
         <Tooltip
           cursor={{ fill: 'hsl(var(--accent) / 0.1)' }}
-          content={<ChartTooltipContent />}
+          content={<ChartTooltipContent formatter={(value, name, props) => (
+            <div className="flex flex-col">
+              <span className="text-muted-foreground">{props.payload?.name}</span>
+              <span className="font-bold">{`${settings.currency}${Number(value).toFixed(2)}`}</span>
+            </div>
+          )} />}
         />
         <Bar dataKey="total" fill="var(--color-total)" radius={[4, 4, 0, 0]} />
       </BarChart>

@@ -4,12 +4,14 @@ import React from 'react';
 import type { Sale } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { ScanBarcode } from 'lucide-react';
+import { useSettings } from '@/contexts/settings-context';
 
 interface ReceiptProps {
     sale: Sale;
 }
 
 export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale }, ref) => {
+    const { settings } = useSettings();
     const isSale = sale.type === 'sale';
     
     return (
@@ -17,10 +19,10 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale },
             <header className="text-center space-y-2 mb-4">
                 <div className="flex items-center justify-center gap-2">
                     <ScanBarcode className="w-6 h-6" />
-                    <h1 className="text-xl font-bold">SwiftPOS</h1>
+                    <h1 className="text-xl font-bold">{settings.storeName}</h1>
                 </div>
-                <p>123 Main Street, Anytown, USA</p>
-                <p>www.swiftpos.example.com</p>
+                <p>{settings.address}</p>
+                <p>{settings.contact}</p>
             </header>
             
             <Separator className="bg-black my-2"/>
@@ -47,8 +49,8 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale },
                         <tr key={item.id}>
                             <td className="text-left w-1/2">{item.name}</td>
                             <td className="text-center">{item.quantity}</td>
-                            <td className="text-right">${item.price.toFixed(2)}</td>
-                            <td className="text-right">${(item.price * item.quantity).toFixed(2)}</td>
+                            <td className="text-right">{settings.currency}{item.price.toFixed(2)}</td>
+                            <td className="text-right">{settings.currency}{(item.price * item.quantity).toFixed(2)}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -57,9 +59,9 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale },
             <Separator className="bg-black border-dashed my-2"/>
             
             <div className="space-y-1 mt-2 text-right">
-                <p><strong>Subtotal:</strong> ${sale.total.toFixed(2)}</p>
-                <p><strong>Tax (0%):</strong> $0.00</p>
-                <p className="text-base font-bold"><strong>Total:</strong> ${sale.total.toFixed(2)}</p>
+                <p><strong>Subtotal:</strong> {settings.currency}{sale.total.toFixed(2)}</p>
+                <p><strong>Tax (0%):</strong> {settings.currency}0.00</p>
+                <p className="text-base font-bold"><strong>Total:</strong> {settings.currency}{sale.total.toFixed(2)}</p>
             </div>
 
             {isSale && (
@@ -67,10 +69,10 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale },
                     <Separator className="bg-black border-dashed my-2"/>
                     <div className="space-y-1 mt-2 text-right">
                         <p><strong>Payment Method:</strong> <span className="capitalize">{sale.paymentMethod?.replace('_', ' ')}</span></p>
-                        {sale.paymentMethod === 'cash' && (
+                        {sale.paymentMethod === 'cash' && sale.cashTendered && sale.changeGiven !== undefined && (
                             <>
-                                <p><strong>Cash Tendered:</strong> ${sale.cashTendered?.toFixed(2)}</p>
-                                <p><strong>Change:</strong> ${sale.changeGiven?.toFixed(2)}</p>
+                                <p><strong>Cash Tendered:</strong> {settings.currency}{sale.cashTendered.toFixed(2)}</p>
+                                <p><strong>Change:</strong> {settings.currency}{sale.changeGiven.toFixed(2)}</p>
                             </>
                         )}
                     </div>

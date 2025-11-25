@@ -22,9 +22,11 @@ import {
 import { CheckoutDialog } from "./checkout-dialog";
 import { useState } from "react";
 import type { Sale } from "@/lib/types";
+import { useSettings } from "@/contexts/settings-context";
 
 export default function Cart() {
   const { items, removeItem, updateQuantity, clearCart, total, itemCount } = useCart();
+  const { settings } = useSettings();
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutMode, setCheckoutMode] = useState<'sale' | 'quotation'>('sale');
 
@@ -86,7 +88,7 @@ export default function Cart() {
                     />
                     <div className="flex-grow">
                       <p className="font-semibold truncate">{item.name}</p>
-                      <p className="text-sm text-muted-foreground">${item.price.toFixed(2)}</p>
+                      <p className="text-sm text-muted-foreground">{settings.currency}{item.price.toFixed(2)}</p>
                       <div className="flex items-center gap-2 mt-1">
                         <Input
                           type="number"
@@ -100,7 +102,7 @@ export default function Cart() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                      <p className="font-semibold">{settings.currency}{(item.price * item.quantity).toFixed(2)}</p>
                       <Button variant="ghost" size="icon" className="h-8 w-8 mt-2" onClick={() => removeItem(item.id)}>
                         <Trash2 className="h-4 w-4 text-muted-foreground" />
                       </Button>
@@ -122,7 +124,7 @@ export default function Cart() {
           <Separator />
           <div className="w-full flex justify-between text-lg font-semibold">
             <span>Total</span>
-            <span>${total.toFixed(2)}</span>
+            <span>{settings.currency}{total.toFixed(2)}</span>
           </div>
           <div className="w-full grid grid-cols-2 gap-2">
             <Button

@@ -18,6 +18,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { Receipt } from "./receipt";
 import { useToast } from "@/hooks/use-toast";
 import { CreditCard, Landmark, HandCoins } from 'lucide-react';
+import { useSettings } from "@/contexts/settings-context";
 
 
 interface CheckoutDialogProps {
@@ -37,6 +38,7 @@ export function CheckoutDialog({
   total,
   onSaleComplete,
 }: CheckoutDialogProps) {
+  const { settings } = useSettings();
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit' | 'on_credit'>('cash');
   const [cashTendered, setCashTendered] = useState(0);
   const [step, setStep] = useState<'payment' | 'receipt'>('payment');
@@ -196,12 +198,12 @@ export function CheckoutDialog({
               <Separator />
               <div className="flex justify-between font-bold text-lg">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>{settings.currency}{total.toFixed(2)}</span>
               </div>
               {paymentMethod === 'cash' && cashTendered > 0 && (
                  <div className={`flex justify-between font-medium text-base ${change < 0 ? 'text-destructive' : 'text-primary'}`}>
                   <span>Change Due</span>
-                  <span>${change.toFixed(2)}</span>
+                  <span>{settings.currency}{change.toFixed(2)}</span>
                 </div>
               )}
             </div>

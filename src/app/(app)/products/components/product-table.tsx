@@ -57,9 +57,11 @@ import type { Product, Category } from "@/lib/types"
 import { ProductForm } from "./product-form"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
+import { useSettings } from "@/contexts/settings-context"
 
 export default function ProductTable({ initialProducts, categories }: { initialProducts: Product[], categories: Category[] }) {
   const { toast } = useToast()
+  const { settings } = useSettings();
   const [products, setProducts] = React.useState(initialProducts)
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -159,8 +161,9 @@ export default function ProductTable({ initialProducts, categories }: { initialP
         const formatted = new Intl.NumberFormat("en-US", {
           style: "currency",
           currency: "USD",
+          currencyDisplay: 'symbol',
         }).format(amount)
-        return <div className="text-right font-medium">{formatted}</div>
+        return <div className="text-right font-medium">{formatted.replace('$', settings.currency)}</div>
       },
     },
     {

@@ -15,10 +15,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSettings } from '@/contexts/settings-context';
 
 export default function PosGrid() {
   const [filter, setFilter] = useState('');
   const { addItem } = useCart();
+  const { settings } = useSettings();
 
   const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -80,7 +82,7 @@ export default function PosGrid() {
                   </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{product.category}</TableCell>
-                <TableCell className="text-right font-mono text-base">${product.price.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono text-base">{settings.currency}{product.price.toFixed(2)}</TableCell>
                 <TableCell className="text-right font-mono text-base">{product.stock}</TableCell>
               </TableRow>
             ))}

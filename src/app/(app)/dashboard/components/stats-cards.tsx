@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -10,6 +12,8 @@ import {
   isSameDay,
   startOfToday,
 } from 'date-fns';
+import { useSettings } from '@/contexts/settings-context';
+
 
 type StatsCardsProps = {
   sales: Sale[];
@@ -17,16 +21,17 @@ type StatsCardsProps = {
 };
 
 export default function StatsCards({ sales, products }: StatsCardsProps) {
+  const { settings } = useSettings();
   const totalRevenue = sales.reduce((acc, sale) => acc + sale.total, 0);
   const todaySales = sales.filter((sale) =>
-    isSameDay(sale.date, startOfToday())
+    isSameDay(new Date(sale.date), startOfToday())
   );
   const todaysRevenue = todaySales.reduce((acc, sale) => acc + sale.total, 0);
 
   const stats = [
     {
       title: 'Total Revenue',
-      value: `$${totalRevenue.toLocaleString('en-US', {
+      value: `${settings.currency}${totalRevenue.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })}`,
@@ -35,7 +40,7 @@ export default function StatsCards({ sales, products }: StatsCardsProps) {
     },
     {
       title: 'Today\'s Sales',
-      value: `$${todaysRevenue.toLocaleString('en-US', {
+      value: `${settings.currency}${todaysRevenue.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })}`,

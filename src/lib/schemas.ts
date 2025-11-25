@@ -12,3 +12,12 @@ export const productSchema = z.object({
 });
 
 export type ProductFormValues = z.infer<typeof productSchema>;
+
+export const settingsSchema = z.object({
+  storeName: z.string().min(2, { message: 'Store name must be at least 2 characters.' }),
+  address: z.string().min(5, { message: 'Address seems too short.' }),
+  contact: z.string().min(5, { message: 'Contact info seems too short.' }),
+  currency: z.string().min(1, { message: 'Currency symbol is required.' }).max(3, { message: 'Currency symbol is too long.'}),
+});
+
+export type SettingsFormValues = z.infer<typeof settingsSchema>;
