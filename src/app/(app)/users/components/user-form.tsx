@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -59,7 +60,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
             <FormItem>
               <FormLabel>User Name</FormLabel>
               <FormControl>
-                <Input {...field} disabled={!!user} />
+                <Input {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -72,7 +73,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input {...field} disabled={!!user} />
+                <Input {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
