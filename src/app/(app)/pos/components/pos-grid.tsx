@@ -49,7 +49,7 @@ export default function PosGrid() {
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 onKeyDown={handleBarcodeScan}
-                className="pl-10"
+                className="pl-10 text-base"
             />
          </div>
       </div>
@@ -57,7 +57,7 @@ export default function PosGrid() {
         <Table>
           <TableHeader className="sticky top-0 bg-card z-10">
             <TableRow>
-              <TableHead>Product</TableHead>
+              <TableHead className="w-[60%]">Product</TableHead>
               <TableHead>Category</TableHead>
               <TableHead className="text-right">Price</TableHead>
               <TableHead className="text-right">Stock</TableHead>
@@ -67,21 +67,21 @@ export default function PosGrid() {
             {filteredProducts.map(product => (
               <TableRow key={product.id} onClick={() => addItem(product)} className="cursor-pointer">
                 <TableCell>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-4">
                     <Image
                       src={product.imageUrl}
                       alt={product.name}
-                      width={40}
-                      height={40}
+                      width={48}
+                      height={48}
                       className="rounded-md object-cover"
                       data-ai-hint={product.imageHint}
                     />
-                    <span className="font-medium">{product.name}</span>
+                    <span className="font-medium text-base">{product.name}</span>
                   </div>
                 </TableCell>
-                <TableCell>{product.category}</TableCell>
-                <TableCell className="text-right font-mono">${product.price.toFixed(2)}</TableCell>
-                <TableCell className="text-right font-mono">{product.stock}</TableCell>
+                <TableCell className="text-muted-foreground">{product.category}</TableCell>
+                <TableCell className="text-right font-mono text-base">${product.price.toFixed(2)}</TableCell>
+                <TableCell className="text-right font-mono text-base">{product.stock}</TableCell>
               </TableRow>
             ))}
           </TableBody>

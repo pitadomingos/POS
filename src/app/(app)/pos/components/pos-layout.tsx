@@ -23,7 +23,9 @@ export default function PosLayout() {
 
   const toggleFullscreen = React.useCallback(() => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(console.error);
+      document.documentElement.requestFullscreen().catch(err => {
+        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+      });
     } else {
       if (document.exitFullscreen) {
         document.exitFullscreen();
@@ -38,11 +40,11 @@ export default function PosLayout() {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isCashier && e.key === 'Escape') {
-        if (document.fullscreenElement) {
-          document.exitFullscreen();
+        // Allow default escape behavior (exit fullscreen)
+        if (!document.fullscreenElement) {
+            logout();
+            router.push('/');
         }
-        logout();
-        router.push('/');
       }
     };
     
@@ -50,7 +52,10 @@ export default function PosLayout() {
     document.addEventListener('keydown', handleKeyDown);
 
     if(isCashier && !document.fullscreenElement){
-      toggleFullscreen();
+      // Check if we are in a browser context before trying to go fullscreen
+      if (typeof window !== "undefined" && window.document) {
+        toggleFullscreen();
+      }
     }
 
     return () => {
@@ -58,9 +63,16 @@ export default function PosLayout() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isCashier, logout, router, toggleFullscreen]);
+  
+  const getLayoutHeight = () => {
+      if (isCashier) {
+        return 'h-[calc(100vh-theme(spacing.12))]';
+      }
+      return 'h-[calc(100vh-theme(spacing.40))]';
+  }
 
   return (
-    <div className={`h-[calc(100vh-theme(spacing.24))] flex flex-col ${isCashier ? 'p-0' : ''}`}>
+    <div className={`flex flex-col ${getLayoutHeight()}`}>
        <div className={`flex justify-between items-center mb-4 ${isCashier ? 'hidden' : ''}`}>
         <div>
             <h1 className="text-3xl font-bold font-headline tracking-tight">
