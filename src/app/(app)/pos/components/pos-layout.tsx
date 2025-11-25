@@ -24,6 +24,7 @@ export default function PosLayout() {
   const toggleFullscreen = React.useCallback(() => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(err => {
+        // This catch is a fallback, but the primary request is now user-initiated.
         console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
       });
     } else {
@@ -39,30 +40,25 @@ export default function PosLayout() {
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (isCashier && e.key === 'Escape') {
-        // Allow default escape behavior (exit fullscreen)
-        if (!document.fullscreenElement) {
-            logout();
-            router.push('/');
-        }
+      if (isCashier && e.key === 'Escape' && !document.fullscreenElement) {
+        // If cashier and escape is pressed WHILE NOT in fullscreen, then logout.
+        // The default browser behavior will handle exiting fullscreen first.
+        logout();
+        router.push('/');
       }
     };
     
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('keydown', handleKeyDown);
 
-    if(isCashier && !document.fullscreenElement){
-      // Check if we are in a browser context before trying to go fullscreen
-      if (typeof window !== "undefined" && window.document) {
-        toggleFullscreen();
-      }
-    }
+    // Set initial fullscreen state
+    setIsFullscreen(!!document.fullscreenElement);
 
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isCashier, logout, router, toggleFullscreen]);
+  }, [isCashier, logout, router]);
   
   const getLayoutHeight = () => {
       if (isCashier) {

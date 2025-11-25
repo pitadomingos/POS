@@ -10,23 +10,40 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScanBarcode } from 'lucide-react';
 import { useAuth, UserRole } from '@/contexts/auth-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useState } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const { toast } = useToast();
   const [role, setRole] = useState<UserRole>('cashier');
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     login(role);
+
     if (role === 'cashier') {
-      router.push('/pos');
+      try {
+        await document.documentElement.requestFullscreen();
+        router.push('/pos');
+      } catch (err) {
+        // Fullscreen was denied or is not supported
+        console.error('Fullscreen request failed:', err);
+        toast({
+          variant: 'destructive',
+          title: 'Fullscreen Required',
+          description: 'Cashier role requires fullscreen mode. Please allow it to proceed.',
+        });
+        // Log out if fullscreen is a hard requirement and was denied.
+        // logout(); 
+        // For now, we'll proceed to POS anyway, but this is where you'd handle it.
+         router.push('/pos');
+      }
     } else {
       router.push('/dashboard');
     }
