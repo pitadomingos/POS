@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -65,6 +66,17 @@ export function CheckoutDialog({
   const { toast } = useToast();
 
   const [clientSearchOpen, setClientSearchOpen] = useState(false);
+  
+  const handleCloseAndComplete = () => {
+    if(finalSale) {
+        onSaleComplete(finalSale);
+        toast({
+          title: mode === 'sale' ? 'Sale Completed' : 'Quotation Created',
+          description: `Transaction ID: ${finalSale.id}`,
+        });
+    }
+    onOpenChange(false);
+  }
 
   useEffect(() => {
     if (isOpen) {
@@ -88,11 +100,22 @@ export function CheckoutDialog({
 
   useEffect(() => {
     if (isPrinting) {
+      const handleAfterPrint = () => {
+        setIsPrinting(false);
+        handleCloseAndComplete();
+        window.removeEventListener('afterprint', handleAfterPrint);
+      };
+  
+      window.addEventListener('afterprint', handleAfterPrint);
+
       const timer = setTimeout(() => {
         window.print();
-        setIsPrinting(false);
       }, 100);
-      return () => clearTimeout(timer);
+
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('afterprint', handleAfterPrint);
+      };
     }
   }, [isPrinting]);
 
@@ -146,17 +169,6 @@ export function CheckoutDialog({
     }
     setStep('receipt');
   };
-
-  const handleCloseAndComplete = () => {
-    if(finalSale) {
-        onSaleComplete(finalSale);
-        toast({
-          title: mode === 'sale' ? 'Sale Completed' : 'Quotation Created',
-          description: `Transaction ID: ${finalSale.id}`,
-        });
-    }
-    onOpenChange(false);
-  }
 
   const isFinalizeDisabled = (mode === 'sale' && paymentMethod === 'cash' && (cashTendered < total || cashTendered === 0)) ||
                              (mode === 'sale' && paymentMethod === 'credit' && slipNumber.trim() === '') ||
@@ -324,3 +336,5 @@ export function CheckoutDialog({
     </>
   );
 }
+
+    
