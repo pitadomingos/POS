@@ -21,3 +21,19 @@ export const settingsSchema = z.object({
 });
 
 export type SettingsFormValues = z.infer<typeof settingsSchema>;
+
+
+export const userSchema = z.object({
+    id: z.string().optional(),
+    name: z.string().min(2, {
+        message: "Name must be at least 2 characters.",
+    }),
+    email: z.string().email({
+        message: "Please enter a valid email address.",
+    }),
+    role: z.enum(['admin', 'storeman', 'cashier'], {
+        required_error: "You need to select a user role.",
+    }),
+});
+
+export type UserFormValues = z.infer<typeof userSchema>;

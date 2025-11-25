@@ -8,6 +8,7 @@ import {
   LogOut,
   ScanBarcode,
   Settings,
+  Users,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/products', icon: Package, label: 'Products', roles: ['admin', 'storeman'] },
   { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'storeman'] },
   { href: '/settings', icon: Settings, label: 'Settings', roles: ['admin'] },
+  { href: '/users', icon: Users, label: 'User Management', roles: ['admin'] },
 ];
 
 export function Nav() {

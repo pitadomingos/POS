@@ -29,3 +29,12 @@ export interface Sale {
   changeGiven?: number;
   type?: 'sale' | 'quotation';
 }
+
+export type UserRole = 'admin' | 'storeman' | 'cashier';
+
+export interface User {
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+}

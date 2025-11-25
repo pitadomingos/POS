@@ -1,4 +1,4 @@
-import type { Product, Category, Sale } from '@/lib/types';
+import type { Product, Category, Sale, User, UserRole } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { subDays, subHours, subMinutes } from 'date-fns';
 
@@ -82,3 +82,12 @@ const generateSales = (): Sale[] => {
 };
 
 export const sales: Sale[] = generateSales();
+
+
+export const users: User[] = [
+    { id: 'user_1', name: 'Admin User', email: 'admin@swiftpos.com', role: 'admin' },
+    { id: 'user_2', name: 'Storeman Sam', email: 'storeman@swiftpos.com', role: 'storeman' },
+    { id: 'user_3', name: 'Cashier Chris', email: 'cashier@swiftpos.com', role: 'cashier' },
+    { id: 'user_4', name: 'Jane Doe', email: 'jane.d@swiftpos.com', role: 'cashier' },
+    { id: 'user_5', name: 'John Smith', email: 'john.s@swiftpos.com', role: 'storeman' },
+];
