@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { products } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
@@ -20,12 +20,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSettings } from '@/contexts/settings-context';
 import { SalesHistoryDialog } from './sales-history-dialog';
 import { sales } from '@/lib/data';
+import { useAuth } from '@/contexts/auth-context';
 
 export default function PosGrid() {
   const [filter, setFilter] = useState('');
   const { addItem } = useCart();
   const { settings } = useSettings();
   const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
+  const { user } = useAuth();
 
   const handleBarcodeScan = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -45,6 +47,16 @@ export default function PosGrid() {
     product.name.toLowerCase().includes(filter.toLowerCase()) ||
     product.barcode.includes(filter)
   );
+
+  const displayedSales = useMemo(() => {
+    if (user?.role === 'admin') {
+      return sales;
+    }
+    if (user?.role === 'cashier') {
+      return sales.filter(sale => sale.cashierId === user.id);
+    }
+    return [];
+  }, [user]);
 
   return (
     <>
@@ -103,7 +115,7 @@ export default function PosGrid() {
     <SalesHistoryDialog 
         isOpen={isSalesHistoryOpen} 
         onOpenChange={setIsSalesHistoryOpen}
-        sales={sales}
+        sales={displayedSales}
     />
     </>
   );

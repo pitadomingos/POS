@@ -33,6 +33,14 @@ export const products: Product[] = [
   { id: 'prod_12', name: 'Herbal Essence Shampoo', category: 'cat_5', price: 6.0, stock: 45, barcode: '13131313', ...getImage('prod_12') },
 ];
 
+export const users: User[] = [
+    { id: 'user_1', name: 'Admin User', email: 'admin@swiftpos.com', role: 'admin' },
+    { id: 'user_2', name: 'Storeman Sam', email: 'storeman@swiftpos.com', role: 'storeman' },
+    { id: 'user_3', name: 'Cashier Chris', email: 'cashier@swiftpos.com', role: 'cashier' },
+    { id: 'user_4', name: 'Jane Doe', email: 'jane.d@swiftpos.com', role: 'cashier' },
+    { id: 'user_5', name: 'John Smith', email: 'john.s@swiftpos.com', role: 'storeman' },
+];
+
 // Seeded random number generator for deterministic mock data
 const mulberry32 = (a: number) => {
   return () => {
@@ -45,6 +53,7 @@ const mulberry32 = (a: number) => {
 const seed = 12345;
 const random = mulberry32(seed);
 
+const cashiers = users.filter(u => u.role === 'cashier');
 
 const generateSales = (): Sale[] => {
   const sales: Sale[] = [];
@@ -56,6 +65,7 @@ const generateSales = (): Sale[] => {
     const numItems = Math.floor(random() * 5) + 1;
     let total = 0;
     const items = [];
+    const cashier = cashiers[Math.floor(random() * cashiers.length)];
 
     for (let j = 0; j < numItems; j++) {
       const product = products[Math.floor(random() * products.length)];
@@ -73,7 +83,7 @@ const generateSales = (): Sale[] => {
       date: saleDate,
       items,
       total: parseFloat(total.toFixed(2)),
-      cashierId: 'C-12345',
+      cashierId: cashier.id,
       paymentMethod: 'cash',
       type: 'sale',
     });
@@ -82,16 +92,6 @@ const generateSales = (): Sale[] => {
 };
 
 export const sales: Sale[] = generateSales();
-
-
-export const users: User[] = [
-    { id: 'user_1', name: 'Admin User', email: 'admin@swiftpos.com', role: 'admin' },
-    { id: 'user_2', name: 'Storeman Sam', email: 'storeman@swiftpos.com', role: 'storeman' },
-    { id: 'user_3', name: 'Cashier Chris', email: 'cashier@swiftpos.com', role: 'cashier' },
-    { id: 'user_4', name: 'Jane Doe', email: 'jane.d@swiftpos.com', role: 'cashier' },
-    { id: 'user_5', name: 'John Smith', email: 'john.s@swiftpos.com', role: 'storeman' },
-];
-
 
 export const creditClients: CreditClient[] = [
   { id: 'client_1', name: 'Stark Industries', contact: 'Tony Stark - C-123' },

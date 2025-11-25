@@ -1,10 +1,12 @@
+
 "use client";
 
 import React, { useMemo } from 'react';
-import type { Sale, CreditClient } from '@/lib/types';
+import type { Sale, CreditClient, User } from '@/lib/types';
 import { Separator } from '@/components/ui/separator';
 import { ScanBarcode } from 'lucide-react';
 import { useSettings } from '@/contexts/settings-context';
+import { users } from '@/lib/data';
 
 interface ReceiptProps {
     sale: Sale;
@@ -22,6 +24,10 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale, c
       return null;
     }, [sale.creditClientId, creditClients]);
 
+    const cashier = useMemo(() => {
+        return users.find(u => u.id === sale.cashierId);
+    }, [sale.cashierId]);
+
     return (
         <div ref={ref} className="p-4 bg-white text-black font-mono text-xs">
             <header className="text-center space-y-2 mb-4">
@@ -38,7 +44,7 @@ export const Receipt = React.forwardRef<HTMLDivElement, ReceiptProps>(({ sale, c
             <div className="space-y-1">
                 <p><strong>{isSale ? "Receipt" : "Quotation"} #:</strong> {sale.id}</p>
                 <p><strong>Date:</strong> {new Date(sale.date).toLocaleString()}</p>
-                <p><strong>Cashier:</strong> {sale.cashierId}</p>
+                <p><strong>Cashier:</strong> {cashier?.name || sale.cashierId}</p>
                 {clientName && <p><strong>Client:</strong> {clientName}</p>}
             </div>
 

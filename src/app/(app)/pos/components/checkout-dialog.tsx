@@ -33,6 +33,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useAuth } from "@/contexts/auth-context";
 
 interface CheckoutDialogProps {
   isOpen: boolean;
@@ -54,6 +55,7 @@ export function CheckoutDialog({
   creditClients,
 }: CheckoutDialogProps) {
   const { settings } = useSettings();
+  const { user } = useAuth();
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'credit' | 'on_credit'>('cash');
   const [cashTendered, setCashTendered] = useState(0);
   const [slipNumber, setSlipNumber] = useState("");
@@ -91,12 +93,12 @@ export function CheckoutDialog({
           date: new Date(),
           items: cartItems,
           total: total,
-          cashierId: 'C-12345', // Replace with actual cashier ID
+          cashierId: user?.id || 'N/A',
           type: mode,
       };
       setFinalSale(saleDetails);
     }
-  }, [isOpen, mode, cartItems, total]);
+  }, [isOpen, mode, cartItems, total, user]);
 
   useEffect(() => {
     if (isPrinting) {
@@ -117,6 +119,7 @@ export function CheckoutDialog({
         window.removeEventListener('afterprint', handleAfterPrint);
       };
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPrinting]);
 
   const change = useMemo(() => {
@@ -336,5 +339,3 @@ export function CheckoutDialog({
     </>
   );
 }
-
-    
