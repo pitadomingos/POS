@@ -58,7 +58,7 @@ export default function Cart({ creditClients }: CartProps) {
             <span>Current Sale</span>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                  <Button variant="ghost" size="icon" disabled={items.length === 0}>
+                  <Button variant="ghost" size="icon" disabled={items.length === 0} title="Clear all items from cart">
                       <Trash2 className="h-4 w-4 text-destructive"/>
                   </Button>
               </AlertDialogTrigger>
@@ -109,7 +109,7 @@ export default function Cart({ creditClients }: CartProps) {
                     </div>
                     <div className="text-right">
                       <p className="font-semibold">{settings.currency}{(item.price * item.quantity).toFixed(2)}</p>
-                       <Button variant="ghost" size="icon" className="h-8 w-8 mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.id)}>
+                       <Button variant="ghost" size="icon" className="h-8 w-8 mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.id)} title={`Remove ${item.name}`}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
