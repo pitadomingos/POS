@@ -90,8 +90,10 @@ export default function ProductPerformance({ fastMovingProducts, agingProducts }
       <Table>
         <TableHeader className="sticky top-0 bg-card z-10">
           <TableRow>
-            <TableHead className="w-[60%]">Product</TableHead>
-            <TableHead className="text-right">Total Sold</TableHead>
+            <TableHead className="w-[40%]">Product</TableHead>
+            <TableHead className="text-right">Qty Sold</TableHead>
+            <TableHead className="text-right">Stock Qty</TableHead>
+            <TableHead className="text-right">Total Cost</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -114,6 +116,8 @@ export default function ProductPerformance({ fastMovingProducts, agingProducts }
                 </div>
               </TableCell>
               <TableCell className="text-right font-mono font-bold text-lg">{product.totalSold}</TableCell>
+              <TableCell className="text-right font-mono">{product.stock}</TableCell>
+              <TableCell className="text-right font-mono">{settings.currency}{(product.stock * product.price).toFixed(2)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
