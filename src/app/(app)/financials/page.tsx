@@ -1,11 +1,14 @@
 
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
-import { expenses } from "@/lib/data"
+import { expenses, sales } from "@/lib/data"
 import ExpenseTracker from "./components/expense-tracker"
+import FinancialStatsCards from './components/financial-stats-cards';
+import FinancialCharts from './components/financial-charts';
+import FinancialAiInsights from './components/financial-ai-insights';
 
 export default function FinancialsPage() {
     const { role } = useAuth();
@@ -16,6 +19,12 @@ export default function FinancialsPage() {
             router.replace('/pos');
         }
     }, [role, router]);
+    
+    const { totalRevenue, totalExpenses } = useMemo(() => {
+        const revenue = sales.reduce((acc, sale) => acc + sale.total, 0);
+        const exp = expenses.reduce((acc, expense) => acc + expense.amount, 0);
+        return { totalRevenue: revenue, totalExpenses: exp };
+    }, []);
 
     if (role !== 'admin') {
         return null; // or a loading spinner
@@ -28,9 +37,20 @@ export default function FinancialsPage() {
                     Financials
                 </h1>
                 <p className="text-muted-foreground">
-                    Track operational costs and product purchases.
+                    Track revenue, expenses, and profitability.
                 </p>
             </header>
+            <FinancialStatsCards totalRevenue={totalRevenue} totalExpenses={totalExpenses} />
+            
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2">
+                    <FinancialCharts sales={sales} expenses={expenses} />
+                </div>
+                <div className="lg:col-span-1">
+                     <FinancialAiInsights sales={sales} expenses={expenses} />
+                </div>
+            </div>
+
             <ExpenseTracker initialExpenses={expenses} />
         </div>
     )
