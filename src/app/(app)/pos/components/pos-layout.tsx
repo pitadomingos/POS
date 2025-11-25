@@ -5,7 +5,7 @@ import * as React from 'react';
 import Cart from './cart';
 import PosGrid from './pos-grid';
 import { Button } from '@/components/ui/button';
-import { Expand, Shrink, FileClock } from 'lucide-react';
+import { Expand, Shrink, FileClock, MonitorPlay } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -39,6 +39,10 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
       }
     }
   }, []);
+
+  const openCustomerDisplay = () => {
+    window.open('/customer-display', 'customer-display', 'width=800,height=600');
+  }
 
   React.useEffect(() => {
     const handleFullscreenChange = () => {
@@ -86,6 +90,17 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
         </div>
         <div className="flex items-center gap-2">
             <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" onClick={openCustomerDisplay}>
+                        <MonitorPlay className="mr-2 h-4 w-4"/>
+                        Customer Display
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Open customer-facing display</p>
+                </TooltipContent>
+            </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" onClick={toggleFullscreen}>

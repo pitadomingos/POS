@@ -1,6 +1,7 @@
+
 "use client";
 
-import { createContext, useState, ReactNode, useMemo } from 'react';
+import { createContext, useState, ReactNode, useMemo, useEffect } from 'react';
 import type { SaleItem, Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -87,6 +88,16 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     items.reduce((acc, item) => acc + item.quantity, 0),
     [items]
   );
+
+  useEffect(() => {
+    // Sync total to localStorage for the customer display
+    try {
+      localStorage.setItem('cartTotal', JSON.stringify(total));
+    } catch (e) {
+      console.error("Could not write to localStorage", e);
+    }
+  }, [total]);
+
 
   const value = {
     items,
