@@ -19,13 +19,13 @@ export interface SaleItem extends Product {
 }
 
 export interface Sale {
-  id: string;
+  id:string;
   date: Date;
-  items: {
-    productId: string;
-    quantity: number;
-    price: number;
-  }[];
+  items: SaleItem[];
   total: number;
   cashierId: string;
+  paymentMethod: 'cash' | 'credit' | 'on_credit';
+  cashTendered?: number;
+  changeGiven?: number;
+  type: 'sale' | 'quotation';
 }
