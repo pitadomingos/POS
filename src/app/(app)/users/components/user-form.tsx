@@ -44,7 +44,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
   function handleFormSubmit(data: UserFormValues) {
     const submittedUser: User = {
       ...data,
-      id: user!.id,
+      id: user?.id || `user_${Date.now()}`,
     };
     onSubmit(submittedUser)
   }
@@ -59,7 +59,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
             <FormItem>
               <FormLabel>User Name</FormLabel>
               <FormControl>
-                <Input {...field} disabled />
+                <Input {...field} disabled={!!user} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -72,7 +72,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input {...field} disabled />
+                <Input {...field} disabled={!!user} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -64,10 +64,10 @@ export default function UserTable({ initialUsers }: { initialUsers: User[] }) {
       setUsers(users.map(u => u.id === userData.id ? userData : u))
       toast({ title: "User Updated", description: `${userData.name}'s role has been updated.` })
     } else {
-      // Add (not implemented for now, but structure is here)
-      // const newUser = { ...userData, id: `user_${Date.now()}` }
-      // setUsers([newUser, ...users])
-      // toast({ title: "User Added", description: `${newUser.name} has been added.` })
+      // Add
+      const newUser = { ...userData, id: `user_${Date.now()}` }
+      setUsers([newUser, ...users])
+      toast({ title: "User Added", description: `${newUser.name} has been added.` })
     }
     setIsFormOpen(false)
     setSelectedUser(null)
@@ -76,6 +76,11 @@ export default function UserTable({ initialUsers }: { initialUsers: User[] }) {
   const openFormForEdit = (user: User) => {
     setSelectedUser(user)
     setIsFormOpen(true)
+  }
+
+  const openFormForNew = () => {
+    setSelectedUser(null);
+    setIsFormOpen(true);
   }
 
   const roleBadgeVariant = (role: UserRole) => {
@@ -202,6 +207,9 @@ export default function UserTable({ initialUsers }: { initialUsers: User[] }) {
                 })}
             </DropdownMenuContent>
           </DropdownMenu>
+          <Button onClick={openFormForNew}>
+            <PlusCircle className="mr-2 h-4 w-4" /> New User
+          </Button>
         </div>
       </div>
       <div className="rounded-md border">
@@ -276,17 +284,15 @@ export default function UserTable({ initialUsers }: { initialUsers: User[] }) {
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="font-headline">Edit User Role</DialogTitle>
+            <DialogTitle className="font-headline">{selectedUser ? "Edit User Role" : "Add New User"}</DialogTitle>
             <DialogDescription>
-              Update the role for {selectedUser?.name}.
+              {selectedUser ? `Update the role for ${selectedUser.name}.` : "Create a new user and assign a role."}
             </DialogDescription>
           </DialogHeader>
-          {selectedUser && (
-             <UserForm
-                user={selectedUser}
-                onSubmit={handleFormSubmit}
-             />
-          )}
+          <UserForm
+            user={selectedUser}
+            onSubmit={handleFormSubmit}
+          />
         </DialogContent>
       </Dialog>
     </div>
