@@ -9,6 +9,8 @@ export const productSchema = z.object({
   price: z.coerce.number().min(0.01, { message: 'Price must be positive.' }),
   stock: z.coerce.number().int().min(0, { message: 'Stock cannot be negative.' }),
   barcode: z.string().min(4, { message: 'Barcode seems too short.' }),
+  minStock: z.coerce.number().int().min(0, { message: 'Min stock cannot be negative.' }).optional(),
+  maxStock: z.coerce.number().int().min(0, { message: 'Max stock cannot be negative.' }).optional(),
 });
 
 export type ProductFormValues = z.infer<typeof productSchema>;

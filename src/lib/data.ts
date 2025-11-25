@@ -18,19 +18,19 @@ const getImage = (id: string) => {
     };
 }
 
-export const products: Product[] = [
-  { id: 'prod_1', name: 'Quantum-Cola', category: 'cat_1', price: 1.5, stock: 120, barcode: '11111111', ...getImage('prod_1')},
-  { id: 'prod_2', name: 'Nebula-Nuts Chips', category: 'cat_2', price: 2.25, stock: 80, barcode: '22222222', ...getImage('prod_2') },
-  { id: 'prod_3', name: 'Galaxy Chocolate Bar', category: 'cat_2', price: 1.75, stock: 200, barcode: '33333333', ...getImage('prod_3') },
-  { id: 'prod_4', name: 'Hydro-Flask Water', category: 'cat_1', price: 1.0, stock: 300, barcode: '44444444', ...getImage('prod_4') },
-  { id: 'prod_5', name: 'Artisan Sourdough', category: 'cat_3', price: 4.5, stock: 15, barcode: '55555555', ...getImage('prod_5') },
-  { id: 'prod_6', name: 'Organic Whole Milk', category: 'cat_3', price: 3.0, stock: 40, barcode: '66666666', ...getImage('prod_6') },
-  { id: 'prod_7', name: 'Cosmic Crunch Cereal', category: 'cat_3', price: 5.0, stock: 60, barcode: '77777777', ...getImage('prod_7') },
-  { id: 'prod_8', name: 'Dark Matter Coffee', category: 'cat_1', price: 8.5, stock: 3, barcode: '88888888', ...getImage('prod_8') },
-  { id: 'prod_9', name: 'Fresh Apples (Bag)', category: 'cat_4', price: 3.5, stock: 50, barcode: '99999999', ...getImage('prod_9') },
-  { id: 'prod_10', name: 'Bananas (Bunch)', category: 'cat_4', price: 2.0, stock: 70, barcode: '10101010', ...getImage('prod_10') },
-  { id: 'prod_11', name: 'Ultra-Soft Tissues', category: 'cat_5', price: 2.5, stock: 90, barcode: '12121212', ...getImage('prod_11') },
-  { id: 'prod_12', name: 'Herbal Essence Shampoo', category: 'cat_5', price: 6.0, stock: 45, barcode: '13131313', ...getImage('prod_12') },
+export let products: Product[] = [
+  { id: 'prod_1', name: 'Quantum-Cola', category: 'cat_1', price: 1.5, stock: 120, barcode: '11111111', ...getImage('prod_1'), minStock: 20, maxStock: 150},
+  { id: 'prod_2', name: 'Nebula-Nuts Chips', category: 'cat_2', price: 2.25, stock: 80, barcode: '22222222', ...getImage('prod_2'), minStock: 30, maxStock: 100 },
+  { id: 'prod_3', name: 'Galaxy Chocolate Bar', category: 'cat_2', price: 1.75, stock: 200, barcode: '33333333', ...getImage('prod_3'), minStock: 50, maxStock: 250 },
+  { id: 'prod_4', name: 'Hydro-Flask Water', category: 'cat_1', price: 1.0, stock: 300, barcode: '44444444', ...getImage('prod_4'), minStock: 100, maxStock: 400 },
+  { id: 'prod_5', name: 'Artisan Sourdough', category: 'cat_3', price: 4.5, stock: 15, barcode: '55555555', ...getImage('prod_5'), minStock: 10, maxStock: 30 },
+  { id: 'prod_6', name: 'Organic Whole Milk', category: 'cat_3', price: 3.0, stock: 40, barcode: '66666666', ...getImage('prod_6'), minStock: 20, maxStock: 50 },
+  { id: 'prod_7', name: 'Cosmic Crunch Cereal', category: 'cat_3', price: 5.0, stock: 60, barcode: '77777777', ...getImage('prod_7'), minStock: 25, maxStock: 80 },
+  { id: 'prod_8', name: 'Dark Matter Coffee', category: 'cat_1', price: 8.5, stock: 3, barcode: '88888888', ...getImage('prod_8'), minStock: 5, maxStock: 20 },
+  { id: 'prod_9', name: 'Fresh Apples (Bag)', category: 'cat_4', price: 3.5, stock: 50, barcode: '99999999', ...getImage('prod_9'), minStock: 20, maxStock: 60 },
+  { id: 'prod_10', name: 'Bananas (Bunch)', category: 'cat_4', price: 2.0, stock: 70, barcode: '10101010', ...getImage('prod_10'), minStock: 30, maxStock: 80 },
+  { id: 'prod_11', name: 'Ultra-Soft Tissues', category: 'cat_5', price: 2.5, stock: 90, barcode: '12121212', ...getImage('prod_11'), minStock: 40, maxStock: 120 },
+  { id: 'prod_12', name: 'Herbal Essence Shampoo', category: 'cat_5', price: 6.0, stock: 45, barcode: '13131313', ...getImage('prod_12'), minStock: 20, maxStock: 60 },
 ];
 
 export const users: User[] = [
@@ -91,7 +91,23 @@ const generateSales = (): Sale[] => {
   return sales;
 };
 
-export const sales: Sale[] = generateSales();
+export let sales: Sale[] = generateSales();
+
+// Logic to identify and mark aging products
+const ninetyDaysAgo = subDays(new Date(), 90);
+const soldProductIds = new Set(
+  sales
+    .filter(sale => new Date(sale.date) > ninetyDaysAgo)
+    .flatMap(sale => sale.items.map(item => item.id))
+);
+
+products = products.map(product => {
+  if (!soldProductIds.has(product.id)) {
+    return { ...product, reorderDisabled: true };
+  }
+  return product;
+});
+
 
 export const creditClients: CreditClient[] = [
   { id: 'client_1', name: 'Stark Industries', contact: 'Tony Stark - C-123' },

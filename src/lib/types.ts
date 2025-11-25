@@ -12,6 +12,9 @@ export interface Product {
   barcode: string;
   imageUrl: string;
   imageHint: string;
+  minStock?: number;
+  maxStock?: number;
+  reorderDisabled?: boolean;
 }
 
 export interface SaleItem extends Product {

@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { products as initialProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
-import { Barcode, PackagePlus, ScanLine } from 'lucide-react';
+import { Barcode, PackagePlus, ScanLine, XCircle, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 
@@ -35,6 +35,16 @@ export default function InventoryPage() {
     if (productIndex > -1) {
       const updatedProducts = [...products];
       const product = updatedProducts[productIndex];
+
+      if (product.reorderDisabled) {
+        toast({
+          variant: "destructive",
+          title: "Reordering Disabled",
+          description: `Reordering for ${product.name} is disabled as it is an aging product.`,
+        });
+        return;
+      }
+      
       product.stock += restockQuantity;
       setProducts(updatedProducts);
       toast({
@@ -51,6 +61,24 @@ export default function InventoryPage() {
       });
     }
   };
+
+  const getStockStatus = (product: Product) => {
+    if (product.stock === 0) return 'Out of Stock';
+    const minStock = product.minStock || LOW_STOCK_THRESHOLD;
+    if (product.stock < minStock) return 'Low Stock';
+    return 'In Stock';
+  };
+
+  const getReorderStatus = (product: Product) => {
+    if (product.reorderDisabled) {
+      return { text: 'Disabled', icon: XCircle, color: 'text-destructive' };
+    }
+    const minStock = product.minStock || LOW_STOCK_THRESHOLD;
+    if (product.stock < minStock) {
+       return { text: 'Needed', icon: XCircle, color: 'text-destructive' };
+    }
+    return { text: 'Not Needed', icon: CheckCircle2, color: 'text-green-500' };
+  }
 
   const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(filter.toLowerCase()) ||
@@ -85,11 +113,15 @@ export default function InventoryPage() {
                     <TableRow>
                       <TableHead>Product</TableHead>
                       <TableHead>Stock Level</TableHead>
-                      <TableHead className="text-right">Status</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Reorder</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filteredProducts.map(product => (
+                    {filteredProducts.map(product => {
+                      const stockStatus = getStockStatus(product);
+                      const reorderStatus = getReorderStatus(product);
+                      return (
                       <TableRow key={product.id}>
                         <TableCell>
                            <div className="flex items-center gap-3">
@@ -109,18 +141,29 @@ export default function InventoryPage() {
                             </div>
                            </div>
                         </TableCell>
-                        <TableCell className="font-mono text-lg">{product.stock}</TableCell>
-                        <TableCell className="text-right">
-                          {product.stock === 0 ? (
+                        <TableCell>
+                          <div className="flex items-baseline gap-2">
+                             <span className="font-mono text-lg">{product.stock}</span>
+                             <span className="text-xs text-muted-foreground">/ {product.maxStock || 'N/A'}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {stockStatus === 'Out of Stock' ? (
                             <Badge variant="destructive">Out of Stock</Badge>
-                          ) : product.stock < LOW_STOCK_THRESHOLD ? (
+                          ) : stockStatus === 'Low Stock' ? (
                             <Badge variant="outline" className="text-destructive border-destructive">Low Stock</Badge>
                           ) : (
                             <Badge variant="secondary">In Stock</Badge>
                           )}
                         </TableCell>
+                        <TableCell className="text-right">
+                          <div className={`flex items-center justify-end gap-1 font-medium ${reorderStatus.color}`}>
+                             <reorderStatus.icon className="w-4 h-4"/>
+                            <span>{reorderStatus.text}</span>
+                          </div>
+                        </TableCell>
                       </TableRow>
-                    ))}
+                    )})}
                   </TableBody>
                 </Table>
               </div>

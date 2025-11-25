@@ -39,6 +39,8 @@ export function ProductForm({ product, categories, onSubmit }: ProductFormProps)
       price: product?.price || 0,
       stock: product?.stock || 0,
       barcode: product?.barcode || "",
+      minStock: product?.minStock || 0,
+      maxStock: product?.maxStock || 0,
     },
   })
 
@@ -54,7 +56,7 @@ export function ProductForm({ product, categories, onSubmit }: ProductFormProps)
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="name"
@@ -113,6 +115,40 @@ export function ProductForm({ product, categories, onSubmit }: ProductFormProps)
                 <FormControl>
                   <Input type="number" placeholder="0" {...field} />
                 </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+         <div className="grid grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="minStock"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Min Stock</FormLabel>
+                <FormControl>
+                  <Input type="number" placeholder="e.g., 10" {...field} />
+                </FormControl>
+                 <FormDescription className="text-xs">
+                    Low stock alert threshold.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="maxStock"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Max Stock</FormLabel>
+                <FormControl>
+                  <Input type="number" placeholder="e.g., 100" {...field} />
+                </FormControl>
+                 <FormDescription className="text-xs">
+                    Target stock level.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

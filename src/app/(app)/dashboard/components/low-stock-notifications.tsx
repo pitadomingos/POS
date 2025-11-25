@@ -14,10 +14,10 @@ interface LowStockNotificationsProps {
   products: Product[];
 }
 
-const LOW_STOCK_THRESHOLD = 10;
+const DEFAULT_LOW_STOCK_THRESHOLD = 10;
 
 export default function LowStockNotifications({ products }: LowStockNotificationsProps) {
-  const lowStockProducts = products.filter(p => p.stock > 0 && p.stock < LOW_STOCK_THRESHOLD);
+  const lowStockProducts = products.filter(p => p.stock > 0 && p.stock < (p.minStock || DEFAULT_LOW_STOCK_THRESHOLD));
   const outOfStockProducts = products.filter(p => p.stock === 0);
 
   const allAlerts = [...outOfStockProducts, ...lowStockProducts];
