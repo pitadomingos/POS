@@ -100,11 +100,11 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-6 flex-1 overflow-hidden">
-        <div className="md:col-span-2 lg:col-span-3 h-full overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1 overflow-hidden">
+        <div className="lg:col-span-3 h-full overflow-hidden">
           <PosGrid />
         </div>
-        <div className="md:col-span-1 lg:col-span-1 h-full overflow-hidden">
+        <div className="lg:col-span-2 h-full overflow-hidden">
           <Cart creditClients={creditClients}/>
         </div>
       </div>

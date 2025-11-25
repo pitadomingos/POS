@@ -81,22 +81,23 @@ export default function Cart({ creditClients }: CartProps) {
         <ScrollArea className="flex-grow">
           <CardContent className="pr-3">
             {items.length > 0 ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {items.map(item => (
-                  <div key={item.id} className="flex gap-4 items-center">
+                  <div key={item.id} className="flex gap-3 items-center">
                     <Image
                       src={item.imageUrl}
                       alt={item.name}
-                      width={64}
-                      height={64}
+                      width={48}
+                      height={48}
                       className="rounded-md object-cover"
                       data-ai-hint={item.imageHint}
                     />
-                    <div className="flex-grow">
-                      <p className="font-semibold truncate">{item.name}</p>
-                      <p className="text-sm text-muted-foreground">{settings.currency}{item.price.toFixed(2)}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <Input
+                    <div className="flex-grow space-y-1">
+                      <p className="font-semibold leading-tight truncate">{item.name}</p>
+                      <p className="text-xs text-muted-foreground">{settings.currency}{item.price.toFixed(2)}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                       <Input
                           type="number"
                           value={item.quantity}
                           onChange={(e) => updateQuantity(item.id, parseInt(e.target.value))}
@@ -104,14 +105,10 @@ export default function Cart({ creditClients }: CartProps) {
                           min="1"
                           max={item.stock}
                         />
-                        <span className="text-xs text-muted-foreground">x {settings.currency}{item.price.toFixed(2)}</span>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-semibold">{settings.currency}{(item.price * item.quantity).toFixed(2)}</p>
-                       <Button variant="ghost" size="icon" className="h-8 w-8 mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.id)} title={`Remove ${item.name}`}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                         <p className="font-semibold w-20 text-right">{settings.currency}{(item.price * item.quantity).toFixed(2)}</p>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.id)} title={`Remove ${item.name}`}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                     </div>
                   </div>
                 ))}
