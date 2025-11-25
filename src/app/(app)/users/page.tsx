@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/auth-context';
 import { users } from "@/lib/data"
 import UserTable from "./components/user-table"
+import SystemCodesCard from './components/system-codes-card';
 
 export default function UsersPage() {
     const { role } = useAuth();
@@ -30,7 +31,14 @@ export default function UsersPage() {
                     Manage users and their roles in the system.
                 </p>
             </header>
-            <UserTable initialUsers={users} />
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2">
+                    <UserTable initialUsers={users} />
+                </div>
+                <div className="lg:col-span-1">
+                    <SystemCodesCard />
+                </div>
+            </div>
         </div>
     )
 }
