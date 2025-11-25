@@ -1,6 +1,8 @@
 import AiInsights from './components/ai-insights';
 import SalesCharts from './components/sales-charts';
 import StatsCards from './components/stats-cards';
+import LowStockNotifications from './components/low-stock-notifications';
+import AdminLogs from './components/admin-logs';
 import { sales, products } from '@/lib/data';
 
 export default function DashboardPage() {
@@ -11,7 +13,7 @@ export default function DashboardPage() {
           Dashboard
         </h1>
         <p className="text-muted-foreground">
-          Welcome back! Here&apos;s your sales overview.
+          Welcome back! Here's your sales overview.
         </p>
       </header>
 
@@ -24,6 +26,11 @@ export default function DashboardPage() {
         <div className="lg:col-span-1">
           <AiInsights sales={sales} />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <LowStockNotifications products={products} />
+        <AdminLogs />
       </div>
     </div>
   );
