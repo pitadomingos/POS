@@ -50,8 +50,13 @@ export default function DashboardPage() {
     });
 
     // --- Fast-Moving Products ---
-    const fastMovingProducts = [...products]
-      .sort((a, b) => (productSales.get(b.id) || 0) - (productSales.get(a.id) || 0))
+    const fastMoving = [...products]
+      .map(p => ({
+        ...p,
+        totalSold: productSales.get(p.id) || 0,
+      }))
+      .filter(p => p.totalSold > 0)
+      .sort((a, b) => b.totalSold - a.totalSold)
       .slice(0, 5);
 
     // --- Aging Products ---
@@ -66,7 +71,7 @@ export default function DashboardPage() {
       .slice(0, 10);
 
     return {
-      fastMovingProducts: fastMovingProducts,
+      fastMovingProducts: fastMoving,
       agingProducts: aging,
     };
   }, []);
