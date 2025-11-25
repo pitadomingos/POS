@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Sale } from "@/lib/types";
 import { useSettings } from "@/contexts/settings-context";
 import { format } from "date-fns";
+import { useAuth } from "@/contexts/auth-context";
 
 interface SalesHistoryDialogProps {
   isOpen: boolean;
@@ -34,12 +35,17 @@ export function SalesHistoryDialog({
   sales,
 }: SalesHistoryDialogProps) {
   const { settings } = useSettings();
+  const { user } = useAuth();
+
+  const title = user?.role === 'admin' 
+    ? 'Sales History (All Users)' 
+    : `Sales History for ${user?.name || 'Current User'}`;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl h-[80vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle className="font-headline">Sales History</DialogTitle>
+          <DialogTitle className="font-headline">{title}</DialogTitle>
           <DialogDescription>
             A list of all past transactions.
           </DialogDescription>
