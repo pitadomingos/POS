@@ -62,7 +62,7 @@ export function Nav() {
             <SidebarMenuItem key={item.label}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.endsWith(item.href)}
+                isActive={pathname === item.href}
                 onClick={() => router.push(item.href)}
                 tooltip={{ children: item.label, side: 'right' }}
               >
