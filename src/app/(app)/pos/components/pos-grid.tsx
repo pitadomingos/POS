@@ -7,7 +7,7 @@ import { products } from '@/lib/data';
 import { useCart } from '@/hooks/use-cart';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ScanLine, FileClock } from 'lucide-react';
+import { ScanLine, FileClock, LogOut } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -22,7 +22,11 @@ import { SalesHistoryDialog } from './sales-history-dialog';
 import { sales } from '@/lib/data';
 import { useAuth } from '@/contexts/auth-context';
 
-export default function PosGrid() {
+interface PosGridProps {
+  onOpenEndOfDay: () => void;
+}
+
+export default function PosGrid({ onOpenEndOfDay }: PosGridProps) {
   const [filter, setFilter] = useState('');
   const { addItem } = useCart();
   const { settings } = useSettings();
@@ -49,10 +53,11 @@ export default function PosGrid() {
   );
 
   const displayedSales = useMemo(() => {
-    if (user?.role === 'admin') {
+    if (!user) return [];
+    if (user.role === 'admin' || user.role === 'supervisor') {
       return sales;
     }
-    if (user?.role === 'cashier') {
+    if (user.role === 'cashier') {
       return sales.filter(sale => sale.cashierId === user.id);
     }
     return [];
@@ -76,6 +81,12 @@ export default function PosGrid() {
             <FileClock className="mr-2 h-4 w-4"/>
             View Sales
         </Button>
+        {(user?.role === 'cashier' || user?.role === 'supervisor' || user?.role === 'admin') && (
+          <Button variant="secondary" onClick={onOpenEndOfDay}>
+            <LogOut className="mr-2 h-4 w-4"/>
+            End of Day
+          </Button>
+        )}
       </div>
        <ScrollArea className="flex-1">
         <Table>

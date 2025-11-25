@@ -5,7 +5,7 @@ import * as React from 'react';
 import Cart from './cart';
 import PosGrid from './pos-grid';
 import { Button } from '@/components/ui/button';
-import { Expand, Shrink, FileClock, MonitorPlay } from 'lucide-react';
+import { Expand, Shrink, FileClock, MonitorPlay, LogOut } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
@@ -14,7 +14,10 @@ import {
 } from "@/components/ui/tooltip"
 import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
-import type { CreditClient } from '@/lib/types';
+import type { CreditClient, Sale } from '@/lib/types';
+import { EndOfDayDialog } from './end-of-day-dialog';
+import { sales } from '@/lib/data';
+import { isToday } from 'date-fns';
 
 interface PosLayoutProps {
   creditClients: CreditClient[];
@@ -22,8 +25,9 @@ interface PosLayoutProps {
 
 export default function PosLayout({ creditClients }: PosLayoutProps) {
   const [isFullscreen, setIsFullscreen] = React.useState(false);
-  const { role, logout } = useAuth();
+  const { role, user, logout } = useAuth();
   const router = useRouter();
+  const [isEndOfDayOpen, setIsEndOfDayOpen] = React.useState(false);
 
   const isCashier = role === 'cashier';
 
@@ -77,52 +81,69 @@ export default function PosLayout({ creditClients }: PosLayoutProps) {
       return 'h-[calc(100vh-theme(spacing.40))]';
   }
 
-  return (
-    <div className={`flex flex-col ${getLayoutHeight()}`}>
-       <div className={`flex justify-between items-center mb-4 ${isCashier ? 'hidden' : ''}`}>
-        <div>
-            <h1 className="text-3xl font-bold font-headline tracking-tight">
-                Point of Sale
-            </h1>
-            <p className="text-muted-foreground">
-                Select products to start a new transaction.
-            </p>
-        </div>
-        <div className="flex items-center gap-2">
-            <TooltipProvider>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button variant="outline" onClick={openCustomerDisplay}>
-                        <MonitorPlay className="mr-2 h-4 w-4"/>
-                        Customer Display
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Open customer-facing display</p>
-                </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
-                    {isFullscreen ? <Shrink /> : <Expand />}
-                </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                <p>{isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}</p>
-                </TooltipContent>
-            </Tooltip>
-            </TooltipProvider>
-        </div>
-      </div>
+  const todaySales: Sale[] = React.useMemo(() => {
+    const allTodaySales = sales.filter(sale => isToday(new Date(sale.date)));
+    if (role === 'cashier') {
+      return allTodaySales.filter(sale => sale.cashierId === user?.id);
+    }
+    // For admin/supervisor, we might show all, but for now let's be consistent
+    // Or we might select a cashier. For now, this is simple.
+    return allTodaySales;
+  }, [role, user]);
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1 overflow-hidden">
-        <div className="lg:col-span-3 h-full overflow-hidden">
-          <PosGrid />
+  return (
+    <>
+      <div className={`flex flex-col ${getLayoutHeight()}`}>
+        <div className={`flex justify-between items-center mb-4 ${isCashier ? 'hidden' : ''}`}>
+          <div>
+              <h1 className="text-3xl font-bold font-headline tracking-tight">
+                  Point of Sale
+              </h1>
+              <p className="text-muted-foreground">
+                  Select products to start a new transaction.
+              </p>
+          </div>
+          <div className="flex items-center gap-2">
+              <TooltipProvider>
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                      <Button variant="outline" onClick={openCustomerDisplay}>
+                          <MonitorPlay className="mr-2 h-4 w-4"/>
+                          Customer Display
+                      </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                      <p>Open customer-facing display</p>
+                  </TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                  <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" onClick={toggleFullscreen}>
+                      {isFullscreen ? <Shrink /> : <Expand />}
+                  </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                  <p>{isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}</p>
+                  </TooltipContent>
+              </Tooltip>
+              </TooltipProvider>
+          </div>
         </div>
-        <div className="lg:col-span-2 h-full overflow-hidden">
-          <Cart creditClients={creditClients}/>
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 flex-1 overflow-hidden">
+          <div className="lg:col-span-3 h-full overflow-hidden">
+            <PosGrid onOpenEndOfDay={() => setIsEndOfDayOpen(true)} />
+          </div>
+          <div className="lg:col-span-2 h-full overflow-hidden">
+            <Cart creditClients={creditClients}/>
+          </div>
         </div>
       </div>
-    </div>
+      <EndOfDayDialog 
+        isOpen={isEndOfDayOpen}
+        onOpenChange={setIsEndOfDayOpen}
+        sales={todaySales}
+      />
+    </>
   );
 }
