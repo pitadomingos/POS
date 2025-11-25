@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -24,7 +25,7 @@ export default function DashboardPage() {
   }, [role, router]);
 
   // Render a loading state or nothing while redirecting
-  if (role === 'cashier' || role === 'storeman') {
+  if (role !== 'admin') {
     return (
         <div className="flex flex-col gap-6">
         <header>

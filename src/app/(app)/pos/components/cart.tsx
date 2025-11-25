@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -82,7 +83,7 @@ export default function Cart({ creditClients }: CartProps) {
             {items.length > 0 ? (
               <div className="space-y-4">
                 {items.map(item => (
-                  <div key={item.id} className="flex gap-4">
+                  <div key={item.id} className="flex gap-4 items-center">
                     <Image
                       src={item.imageUrl}
                       alt={item.name}
@@ -103,13 +104,13 @@ export default function Cart({ creditClients }: CartProps) {
                           min="1"
                           max={item.stock}
                         />
-                        <span className="text-xs text-muted-foreground">/ {item.stock}</span>
+                        <span className="text-xs text-muted-foreground">x {settings.currency}{item.price.toFixed(2)}</span>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold">{settings.currency}{(item.price * item.quantity).toFixed(2)}</p>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 mt-2" onClick={() => removeItem(item.id)}>
-                        <Trash2 className="h-4 w-4 text-muted-foreground" />
+                       <Button variant="ghost" size="icon" className="h-8 w-8 mt-2 text-muted-foreground hover:text-destructive" onClick={() => removeItem(item.id)}>
+                        <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
