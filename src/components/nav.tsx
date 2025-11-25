@@ -11,7 +11,6 @@ import {
   Users,
   Building2,
   Banknote,
-  BookUser,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -33,7 +32,6 @@ const navItems = [
   { href: '/inventory', icon: Warehouse, label: 'Inventory', roles: ['admin', 'supervisor', 'storeman'] },
   { href: '/clients', icon: Building2, label: 'Clients', roles: ['admin'] },
   { href: '/financials', icon: Banknote, label: 'Financials', roles: ['admin'] },
-  { href: '/manual', icon: BookUser, label: 'User Manual', roles: ['admin', 'supervisor'] },
   { href: '/settings', icon: Settings, label: 'Settings', roles: ['admin'] },
   { href: '/users', icon: Users, label: 'User Management', roles: ['admin'] },
 ];

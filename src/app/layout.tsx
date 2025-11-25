@@ -3,26 +3,20 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/contexts/auth-context';
 import { SettingsProvider } from '@/contexts/settings-context';
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
 
 export const metadata: Metadata = {
   title: 'SwiftPOS',
   description: 'A modern Point of Sale system built with Next.js and Firebase.',
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
-  params: { locale },
 }: Readonly<{
   children: React.ReactNode;
-  params: { locale: string };
 }>) {
-  const messages = await getMessages();
-
   return (
-    <html lang={locale} className="dark">
-      <head>
+    <html lang="en" className="dark">
+       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -39,14 +33,12 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <NextIntlClientProvider messages={messages}>
-          <AuthProvider>
+        <AuthProvider>
             <SettingsProvider>
-              {children}
-              <Toaster />
+                {children}
+                <Toaster />
             </SettingsProvider>
-          </AuthProvider>
-        </NextIntlClientProvider>
+        </AuthProvider>
       </body>
     </html>
   );
