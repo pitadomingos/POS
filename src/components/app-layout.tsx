@@ -9,7 +9,7 @@ import { Nav } from '@/components/nav';
 import { useEffect, useState } from 'react';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   if (!isClient) {
-    // Render a placeholder or loading state on the server
+    // Render a placeholder or loading state on the server to avoid hydration mismatch
     return null; 
   }
 
