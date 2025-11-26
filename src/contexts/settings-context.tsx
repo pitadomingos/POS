@@ -1,7 +1,7 @@
 
 'use client';
 
-import { createContext, useState, ReactNode, useContext, useEffect } from 'react';
+import { createContext, useState, ReactNode, useContext, useEffect, useMemo } from 'react';
 import type { Category } from '@/lib/types';
 
 export interface StoreSettings {
@@ -68,10 +68,10 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('storeSettings', JSON.stringify(updatedSettings));
   };
 
-  const value = {
+  const value = useMemo(() => ({
     settings,
     saveSettings,
-  };
+  }), [settings]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 };
