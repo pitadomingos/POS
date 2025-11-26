@@ -1,7 +1,7 @@
 
 "use client";
 
-import { createContext, useState, ReactNode, useMemo, useEffect } from 'react';
+import { createContext, useState, ReactNode, useMemo, useEffect, useCallback } from 'react';
 import type { SaleItem, Product } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,7 +21,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<SaleItem[]>([]);
   const { toast } = useToast();
 
-  const addItem = (product: Product, quantity: number = 1) => {
+  const addItem = useCallback((product: Product, quantity: number = 1) => {
     setItems(prevItems => {
       const existingItem = prevItems.find(item => item.id === product.id);
       if (existingItem) {
@@ -47,13 +47,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       }
       return [...prevItems, { ...product, quantity }];
     });
-  };
+  }, [toast]);
 
-  const removeItem = (productId: string) => {
+  const removeItem = useCallback((productId: string) => {
     setItems(prevItems => prevItems.filter(item => item.id !== productId));
-  };
+  }, []);
 
-  const updateQuantity = (productId: string, newQuantity: number) => {
+  const updateQuantity = useCallback((productId: string, newQuantity: number) => {
     setItems(prevItems =>
       prevItems.map(item => {
         if (item.id === productId) {
@@ -73,11 +73,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         return item;
       }).filter(Boolean) as SaleItem[]
     );
-  };
+  }, [toast]);
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setItems([]);
-  };
+  }, []);
 
   const total = useMemo(() => 
     items.reduce((acc, item) => acc + item.price * item.quantity, 0),
