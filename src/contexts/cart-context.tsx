@@ -25,7 +25,8 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     setItems(prevItems => {
       const existingItem = prevItems.find(item => item.id === product.id);
       if (existingItem) {
-        if (existingItem.quantity + quantity > product.stock) {
+        const newQuantity = existingItem.quantity + quantity;
+        if (newQuantity > product.stock) {
           toast({
             variant: "destructive",
             title: "Stock limit reached",
@@ -34,7 +35,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
           return prevItems;
         }
         return prevItems.map(item =>
-          item.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
+          item.id === product.id ? { ...item, quantity: newQuantity } : item
         );
       }
       if (quantity > product.stock) {
@@ -99,7 +100,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   }, [total]);
 
 
-  const value = {
+  const value = useMemo(() => ({
     items,
     addItem,
     removeItem,
@@ -107,7 +108,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     clearCart,
     total,
     itemCount,
-  };
+  }), [items, addItem, removeItem, updateQuantity, clearCart, total, itemCount]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { createContext, useState, ReactNode, useContext, useEffect } from 'react';
+import { createContext, useState, ReactNode, useContext, useEffect, useMemo } from 'react';
 import type { User, UserRole } from '@/lib/types';
 import { users } from '@/lib/data';
 
@@ -42,12 +42,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('userRole');
   };
 
-  const value = {
+  const value = useMemo(() => ({
     user,
     role,
     login,
     logout,
-  };
+  }), [user, role]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

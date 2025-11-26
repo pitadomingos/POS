@@ -48,14 +48,13 @@ const seed = 12345;
 const random = mulberry32(seed);
 
 const cashiers = users.filter(u => u.role === 'cashier');
+const staticBaseDate = new Date('2024-08-01T12:00:00Z');
 
 const generateSales = (): Sale[] => {
   const sales: Sale[] = [];
-  // Use a fixed date to ensure consistency between server and client
-  const now = new Date('2024-08-01T12:00:00Z');
   
   for (let i = 0; i < 500; i++) {
-    const saleDate = subMinutes(subHours(subDays(now, Math.floor(i / 10)), Math.floor(random() * 24)), Math.floor(random() * 60));
+    const saleDate = subMinutes(subHours(subDays(staticBaseDate, Math.floor(i / 10)), Math.floor(random() * 24)), Math.floor(random() * 60));
     const numItems = Math.floor(random() * 5) + 1;
     let total = 0;
     const items = [];
@@ -93,7 +92,7 @@ const generateSales = (): Sale[] => {
 export let sales: Sale[] = generateSales();
 
 // Logic to identify and mark aging products
-const ninetyDaysAgo = subDays(new Date(), 90);
+const ninetyDaysAgo = subDays(staticBaseDate, 90);
 const soldProductIds = new Set(
   sales
     .filter(sale => new Date(sale.date) > ninetyDaysAgo)
@@ -117,14 +116,14 @@ export const creditClients: CreditClient[] = [
 
 
 export const expenses: Expense[] = [
-    { id: 'exp_1', date: subDays(new Date(), 2), category: 'exp_cat_1', description: 'Stock replenishment - Snacks', amount: 350.75 },
-    { id: 'exp_2', date: subDays(new Date(), 5), category: 'exp_cat_2', description: 'Electricity Bill', amount: 150.00 },
-    { id: 'exp_3', date: subDays(new Date(), 10), category: 'exp_cat_1', description: 'Stock replenishment - Beverages', amount: 520.50 },
-    { id: 'exp_4', date: subDays(new Date(), 15), category: 'exp_cat_2', description: 'Cleaning Services', amount: 80.00 },
-    { id: 'exp_5', date: subDays(new Date(), 20), category: 'exp_cat_3', description: 'Marketing materials', amount: 120.00 },
+    { id: 'exp_1', date: subDays(staticBaseDate, 2), category: 'exp_cat_1', description: 'Stock replenishment - Snacks', amount: 350.75 },
+    { id: 'exp_2', date: subDays(staticBaseDate, 5), category: 'exp_cat_2', description: 'Electricity Bill', amount: 150.00 },
+    { id: 'exp_3', date: subDays(staticBaseDate, 10), category: 'exp_cat_1', description: 'Stock replenishment - Beverages', amount: 520.50 },
+    { id: 'exp_4', date: subDays(staticBaseDate, 15), category: 'exp_cat_2', description: 'Cleaning Services', amount: 80.00 },
+    { id: 'exp_5', date: subDays(staticBaseDate, 20), category: 'exp_cat_3', description: 'Marketing materials', amount: 120.00 },
 ];
 
 export const incomes: Income[] = [
-    { id: 'inc_1', date: subDays(new Date(), 40), category: 'inc_cat_1', description: 'Bank loan for expansion', amount: 10000 },
-    { id: 'inc_2', date: subDays(new Date(), 60), category: 'inc_cat_2', description: 'Director cash injection', amount: 5000 },
+    { id: 'inc_1', date: subDays(staticBaseDate, 40), category: 'inc_cat_1', description: 'Bank loan for expansion', amount: 10000 },
+    { id: 'inc_2', date: subDays(staticBaseDate, 60), category: 'inc_cat_2', description: 'Director cash injection', amount: 5000 },
 ];
