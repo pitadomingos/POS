@@ -19,7 +19,4 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
 )
 Input.displayName = "Input"
 
-const MemoizedInput = React.memo(Input);
-MemoizedInput.displayName = "Input";
-
-export { MemoizedInput as Input };
+export { Input }
