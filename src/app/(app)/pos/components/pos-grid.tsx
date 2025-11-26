@@ -21,6 +21,8 @@ import { useSettings } from '@/contexts/settings-context';
 import { SalesHistoryDialog } from './sales-history-dialog';
 import { sales } from '@/lib/data';
 import { useAuth } from '@/contexts/auth-context';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 interface PosGridProps {
   onOpenEndOfDay: () => void;
@@ -54,16 +56,33 @@ function ProductSearch({ onBarcodeScan }: { onBarcodeScan: (barcode: string) => 
 export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridProps) {
   const { addItem } = useCart();
   const { settings } = useSettings();
+  const { toast } = useToast();
   const [isSalesHistoryOpen, setIsSalesHistoryOpen] = useState(false);
   const { user, role } = useAuth();
   
+  const handleAddItem = (product: (typeof products)[0]) => {
+    if (product.stock <= 0) {
+      toast({
+        variant: 'destructive',
+        title: 'Out of Stock',
+        description: `${product.name} is currently out of stock.`,
+      });
+      return;
+    }
+    addItem(product);
+  };
+
   const handleBarcodeScan = (barcode: string) => {
     const product = products.find(p => p.barcode === barcode);
     if (product) {
-      addItem(product);
+      handleAddItem(product);
       setFilter('');
     } else {
-      // Handle not found case, maybe with a toast
+      toast({
+        variant: "destructive",
+        title: "Product Not Found",
+        description: `No product found with barcode ${barcode}.`,
+      });
     }
   };
 
@@ -133,7 +152,11 @@ export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridPro
           </TableHeader>
           <TableBody>
             {filteredProducts.map(product => (
-              <TableRow key={product.id} onClick={() => addItem(product)} className="cursor-pointer">
+              <TableRow 
+                key={product.id} 
+                onClick={() => handleAddItem(product)} 
+                className={product.stock <= 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+              >
                 <TableCell>
                   <div className="flex items-center gap-4">
                     <Image
@@ -144,7 +167,12 @@ export default function PosGrid({ onOpenEndOfDay, onOpenStartShift }: PosGridPro
                       className="rounded-md object-cover"
                       data-ai-hint={product.imageHint}
                     />
-                    <span className="font-medium text-base">{product.name}</span>
+                    <div className="flex flex-col">
+                        <span className="font-medium text-base">{product.name}</span>
+                        {product.stock <= 0 && (
+                            <Badge variant="destructive" className="w-fit mt-1">No Stock</Badge>
+                        )}
+                    </div>
                   </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{product.category}</TableCell>
